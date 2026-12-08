@@ -17,7 +17,7 @@ import {
 } from './dateUtils';
 import { buildRecurringOccurrenceId } from './rules';
 
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 /**
  * Generates realistic, clearly demonstrative seed data relative to the current date
@@ -320,10 +320,10 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
   const announcements: Announcement[] = [
     {
       id: 'ann_urgente_1',
-      title: 'Acesso lateral durante limpeza do adro',
+      title: 'Confissões no período de Natal',
       content:
-        'Durante a manhã de amanhã, a entrada principal passará por lavagem. Os fiéis podem entrar normalmente pela porta lateral próxima à Capela do Santíssimo.',
-      category: 'funcionamento',
+        'Devido ao feriado de Natal, só teremos confissões no dia 24 pela manhã (das 9h às 11h), no Lindinalva (Centro Cultural).',
+      category: 'celebracoes',
       important: true,
       publishedAt: publishedToday,
       expiresAt: expiresInFiveDays,
@@ -332,10 +332,10 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       versions: [
         {
           versionId: 'ver_ann_urgente_1_v1',
-          title: 'Acesso lateral durante limpeza do adro',
+          title: 'Confissões no período de Natal',
           content:
-            'Durante a manhã de amanhã, a entrada principal passará por lavagem. Os fiéis podem entrar normalmente pela porta lateral próxima à Capela do Santíssimo.',
-          category: 'funcionamento',
+            'Devido ao feriado de Natal, só teremos confissões no dia 24 pela manhã (das 9h às 11h), no Lindinalva (Centro Cultural).',
+          category: 'celebracoes',
           important: true,
           expiresAt: expiresInFiveDays,
           savedAt: publishedToday,
@@ -345,49 +345,49 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
     },
     {
       id: 'ann_pastoral_2',
-      title: 'Inscrições abertas para a Catequese',
+      title: 'Santas Missas no Lindinalva e no Salão Paroquial',
       content:
-        'A secretaria paroquial está recebendo inscrições para novas turmas de Catequese infantil e de adultos. Traga documento de identificação e comprovante de batismo, se possuir.',
-      category: 'pastoral',
+        'Lembramos que as Santas Missas da noite (19h) e de domingo (7h30, 10h, 17h e 19h) acontecem no Lindinalva (Centro Cultural). De quinta a sábado às 7h, a Santa Missa é no Salão Paroquial.',
+      category: 'celebracoes',
       important: false,
       publishedAt: publishedYesterday,
       expiresAt: expiresInTenDays,
       updatedAt: publishedYesterday,
-      authorName: 'Maria de Lourdes',
+      authorName: 'Pe. José Raimundo',
       versions: [
         {
           versionId: 'ver_ann_pastoral_2_v1',
-          title: 'Inscrições abertas para a Catequese',
+          title: 'Santas Missas no Lindinalva e no Salão Paroquial',
           content:
-            'A secretaria paroquial está recebendo inscrições para novas turmas de Catequese infantil e de adultos. Traga documento de identificação e comprovante de batismo, se possuir.',
-          category: 'pastoral',
+            'Lembramos que as Santas Missas da noite (19h) e de domingo (7h30, 10h, 17h e 19h) acontecem no Lindinalva (Centro Cultural). De quinta a sábado às 7h, a Santa Missa é no Salão Paroquial.',
+          category: 'celebracoes',
           important: false,
           expiresAt: expiresInTenDays,
           savedAt: publishedYesterday,
-          savedByName: 'Maria de Lourdes',
+          savedByName: 'Pe. José Raimundo',
         },
       ],
     },
     {
       id: 'ann_comunidade_3',
-      title: 'Doação de alimentos para a Pastoral Social',
+      title: 'Atendimento da Secretaria Paroquial',
       content:
-        'Neste mês, estamos arrecadando feijão, arroz e leite em pó para as famílias assistidas pela comunidade. As doações podem ser deixadas no cesto próximo ao altar lateral.',
-      category: 'comunidade',
+        'A Secretaria Paroquial atende no Salão Paroquial (Av. Getúlio Vargas, nº 614), de segunda a sexta das 8h às 12h e das 14h às 17h30, e aos sábados das 8h às 12h. Telefone: (75) 3281-1300.',
+      category: 'funcionamento',
       important: false,
       publishedAt: publishedYesterday,
       updatedAt: publishedYesterday,
-      authorName: 'Pe. José Nemésio',
+      authorName: 'Pe. José Raimundo',
       versions: [
         {
           versionId: 'ver_ann_comunidade_3_v1',
-          title: 'Doação de alimentos para a Pastoral Social',
+          title: 'Atendimento da Secretaria Paroquial',
           content:
-            'Neste mês, estamos arrecadando feijão, arroz e leite em pó para as famílias assistidas pela comunidade. As doações podem ser deixadas no cesto próximo ao altar lateral.',
-          category: 'comunidade',
+            'A Secretaria Paroquial atende no Salão Paroquial (Av. Getúlio Vargas, nº 614), de segunda a sexta das 8h às 12h e das 14h às 17h30, e aos sábados das 8h às 12h. Telefone: (75) 3281-1300.',
+          category: 'funcionamento',
           important: false,
           savedAt: publishedYesterday,
-          savedByName: 'Pe. José Nemésio',
+          savedByName: 'Pe. José Raimundo',
         },
       ],
     },
