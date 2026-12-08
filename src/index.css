@@ -10,25 +10,35 @@
   --color-gold: #A67C2E;
   --color-gold-light: #C5A059;
   --color-gold-soft: #FBF5E8;
-  --color-ink: #1D2430;
-  --color-ink-muted: #4B5565;
+  --color-ink: #171D26;
+  --color-ink-muted: #3D4654;
   --color-border-soft: #E3DDD1;
 
-  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
+    font-size: 16.5px;
+    line-height: 1.6;
     background-color: var(--color-ivory);
     color: var(--color-ink);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, .font-heading {
+  h1, h2, .font-heading {
     font-family: var(--font-serif);
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
+    line-height: 1.28;
+  }
+
+  h3 {
+    font-family: var(--font-sans);
+    line-height: 1.35;
   }
 
   button, a, input, select, textarea {
@@ -58,6 +68,6 @@
 
 /* Admin typography scale: >= 18px base for elderly accessibility */
 .admin-surface {
-  font-size: 1.125rem;
-  line-height: 1.55;
+  font-size: 1.15rem;
+  line-height: 1.6;
 }
