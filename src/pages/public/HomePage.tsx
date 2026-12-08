@@ -204,6 +204,9 @@ export function HomePage() {
                 ? `${formatRelativeDayLabel(data.nextMass.date, todayKey)}, às ${formatTimeBr(data.nextMass.startTime)}`
                 : 'Toque para ver os horários'}
             </p>
+            {data.nextMass?.location && (
+              <p className="text-sm font-medium text-[#1B3B6F] mt-0.5">{data.nextMass.location}</p>
+            )}
           </div>
           <ChevronRight className="h-5 w-5 shrink-0 text-[#6B7280]" aria-hidden="true" />
         </Link>

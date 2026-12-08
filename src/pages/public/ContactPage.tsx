@@ -107,8 +107,62 @@ export function ContactPage() {
         </div>
       </section>
 
-      {/* Horários habituais */}
-      <section id="horarios" className="rounded-2xl border border-[#E3DDD1] bg-white p-6 space-y-4">
+      {/* Locais das celebrações e Horário da Secretaria */}
+      <section id="horarios" className="space-y-4 scroll-mt-24">
+        <div className="rounded-2xl border border-[#E3DDD1] bg-white p-6 space-y-4">
+          <h2 className="font-heading text-2xl font-bold text-[#1B3B6F]">
+            Onde acontecem as Santas Missas
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-[#D4E0F0] bg-[#E9EFF7]/50 p-4 space-y-1.5">
+              <p className="text-lg font-bold text-[#1B3B6F]">Catedral (Centro de Cultura)</p>
+              <p className="text-base text-[#171D26]">
+                <strong>Todos os dias à noite:</strong> às 19h
+              </p>
+              <p className="text-base text-[#171D26]">
+                <strong>Domingos:</strong> às 7h30, 10h, 17h e 19h
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#E3DDD1] bg-[#FBF5E8] p-4 space-y-1.5">
+              <p className="text-lg font-bold text-[#6E4F16]">Salão Paroquial (na Catedral)</p>
+              <p className="text-base text-[#171D26]">
+                <strong>Quinta, sexta e sábado de manhã:</strong> às 7h
+              </p>
+              <p className="text-base text-[#3D4654]">
+                Também é onde funciona a Secretaria Paroquial.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Horário da Secretaria Paroquial */}
+        <div className="rounded-2xl border border-[#E3DDD1] bg-white p-6 space-y-3">
+          <div className="flex items-center gap-2 text-[#1B3B6F]">
+            <Clock className="h-5 w-5" aria-hidden="true" />
+            <h2 className="font-heading text-2xl font-bold">
+              Funcionamento da Secretaria Paroquial
+            </h2>
+          </div>
+          <p className="text-base text-[#171D26] leading-relaxed">{settings.secretaryHoursNote}</p>
+          <ul className="divide-y divide-[#ECE6DA] pt-1 text-base">
+            <li className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <span className="font-semibold text-[#171D26]">Segunda a sexta-feira</span>
+              <span className="text-[#3D4654]">8h às 12h · 14h às 17h30</span>
+            </li>
+            <li className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <span className="font-semibold text-[#171D26]">Sábado</span>
+              <span className="text-[#3D4654]">8h às 12h</span>
+            </li>
+            <li className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <span className="font-semibold text-[#171D26]">Domingo</span>
+              <span className="text-[#3D4654]">Fechada</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      {/* Horários habituais de abertura */}
+      <section className="rounded-2xl border border-[#E3DDD1] bg-white p-6 space-y-4">
         <div className="flex items-center gap-2 text-[#1B3B6F]">
           <Clock className="h-5 w-5" aria-hidden="true" />
           <h2 className="font-heading text-2xl font-bold">Horários habituais de funcionamento</h2>
