@@ -93,7 +93,7 @@ export function ContactPage() {
       </section>
 
       {/* Horários habituais */}
-      <section className="rounded-2xl border border-[#E3DDD1] bg-white p-6 space-y-4">
+      <section id="horarios" className="rounded-2xl border border-[#E3DDD1] bg-white p-6 space-y-4">
         <div className="flex items-center gap-2 text-[#1B3B6F]">
           <Clock className="h-5 w-5" aria-hidden="true" />
           <h2 className="font-heading text-2xl font-bold">Horários habituais de funcionamento</h2>
