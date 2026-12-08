@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Fingerprint, Save, ShieldAlert, ShieldCheck, Users } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Download, Fingerprint, Save, ShieldAlert, ShieldCheck, Upload, Users } from 'lucide-react';
 import type { Settings, User } from '../../domain/models';
 import { formatDateTimeBr } from '../../domain/dateUtils';
 import { mockApi, MockApiError } from '../../services/mockApi';
@@ -11,6 +11,7 @@ export function AdminSettingsPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [saving, setSaving] = useState(false);
   const [pendingReauth, setPendingReauth] = useState<(() => Promise<void>) | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const isAdmin = session?.role === 'admin';
 
@@ -70,6 +71,46 @@ export function AdminSettingsPage() {
       } else {
         showToast(err instanceof MockApiError ? err.message : 'Erro ao atualizar acesso.', 'error');
       }
+    }
+  };
+
+  const handleExportJson = async () => {
+    try {
+      const json = await mockApi.exportChurchJson();
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${settings?.churchId ?? 'igreja'}-config.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Arquivo JSON exportado com sucesso.', 'success');
+    } catch {
+      showToast('Não foi possível exportar o JSON.', 'error');
+    }
+  };
+
+  const handleImportJsonFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      await mockApi.importChurchJson(text);
+      showToast('Configuração JSON importada com sucesso.', 'success');
+    } catch (err) {
+      if (err instanceof MockApiError && err.code === 'REAUTH_REQUIRED') {
+        const text = await file.text();
+        setPendingReauth(() => async () => {
+          await reauthenticate();
+          await mockApi.importChurchJson(text);
+          showToast('Identidade confirmada e JSON importado.', 'success');
+          setPendingReauth(null);
+        });
+      } else {
+        showToast(err instanceof MockApiError ? err.message : 'Erro ao importar JSON.', 'error');
+      }
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
@@ -135,7 +176,18 @@ export function AdminSettingsPage() {
         onSubmit={(e) => void handleSaveSettings(e)}
         className="rounded-3xl border border-[#E3DDD1] bg-white p-6 space-y-4"
       >
-        <h2 className="font-heading text-2xl font-bold text-[#1B3B6F]">Dados da Catedral</h2>
+        <h2 className="font-heading text-2xl font-bold text-[#1B3B6F]">Dados da Igreja</h2>
+
+        <label className="block space-y-1">
+          <span className="text-base font-bold">Nome da Igreja / Paróquia</span>
+          <input
+            type="text"
+            disabled={!isAdmin}
+            value={settings.cathedralName}
+            onChange={(e) => setSettings({ ...settings, cathedralName: e.target.value })}
+            className="w-full min-h-[52px] rounded-xl border border-[#C9C0B1] px-4 text-lg disabled:bg-[#F3EFE6]"
+          />
+        </label>
 
         <label className="block space-y-1">
           <span className="text-base font-bold">Endereço — Catedral (somente o Salão Paroquial)</span>
@@ -247,6 +299,45 @@ export function AdminSettingsPage() {
                 )}
               </div>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* JSON Export / Import for Multi-Church Onboarding */}
+      {isAdmin && (
+        <section className="rounded-3xl border border-[#E3DDD1] bg-white p-6 space-y-4">
+          <h2 className="font-heading text-2xl font-bold text-[#1B3B6F]">
+            Modelo JSON da Igreja
+          </h2>
+          <p className="text-base text-[#3D4654]">
+            Exporte toda a configuração desta igreja em JSON ou importe um arquivo JSON para
+            configurar rapidamente outra paróquia da cidade.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => void handleExportJson()}
+              className="min-h-[52px] rounded-2xl border-2 border-[#1B3B6F] bg-white px-5 py-2.5 text-base font-bold text-[#1B3B6F] hover:bg-[#E9EFF7] inline-flex items-center gap-2"
+            >
+              <Download className="h-5 w-5" aria-hidden="true" />
+              <span>Baixar JSON desta igreja</span>
+            </button>
+            <button
+              type="button"
+              disabled={!isOnline}
+              onClick={() => fileInputRef.current?.click()}
+              className="min-h-[52px] rounded-2xl bg-[#1B3B6F] px-5 py-2.5 text-base font-bold text-white hover:bg-[#132B52] disabled:opacity-50 inline-flex items-center gap-2"
+            >
+              <Upload className="h-5 w-5" aria-hidden="true" />
+              <span>Importar JSON</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={(e) => void handleImportJsonFile(e)}
+              className="hidden"
+            />
           </div>
         </section>
       )}

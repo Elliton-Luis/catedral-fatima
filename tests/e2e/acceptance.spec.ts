@@ -11,7 +11,7 @@ test.describe('Critérios de Aceitação — Catedral Nossa Senhora de Fátima',
     page,
   }) => {
     // Cenário F: na página inicial pública, confissão aparece aguardando confirmação
-    await expect(page.getByText('Confissões')).toBeVisible();
+    await expect(page.getByText('Confissões', { exact: true })).toBeVisible();
     await expect(page.getByText('Aguardando confirmação').first()).toBeVisible();
 
     // Cenário A: entrar na secretaria, confirmar confissão de amanhã diretamente

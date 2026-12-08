@@ -150,4 +150,28 @@ describe('MockApiService — fluxos críticos, permissões e automações', () =
     await expect(api.getPublicOverview()).rejects.toBeInstanceOf(MockApiError);
     await expect(api.getPublicOverview()).rejects.toMatchObject({ code: 'NETWORK_SIMULATED' });
   });
+
+  it('suporta múltiplas igrejas isoladas via JSON e exportação/importação de configuração', async () => {
+    const { churches, activeChurchId } = await api.getChurches();
+    expect(churches.length).toBeGreaterThanOrEqual(3);
+    expect(activeChurchId).toBe('catedral-fatima');
+
+    await api.switchChurch('perpetuo-socorro');
+    const pubPerpetuo = await api.getPublicOverview();
+    expect(pubPerpetuo.settings.cathedralName).toContain('Perpétuo Socorro');
+
+    await api.loginWithPasskeyDemo('admin');
+    const exported = await api.exportChurchJson();
+    const parsed = JSON.parse(exported) as { settings: { cathedralName: string } };
+    parsed.settings.cathedralName = 'Paróquia Personalizada via JSON';
+
+    await api.importChurchJson(JSON.stringify(parsed));
+    const afterImport = await api.getPublicOverview();
+    expect(afterImport.settings.cathedralName).toBe('Paróquia Personalizada via JSON');
+
+    // Volta para a Catedral e confirma isolamento total
+    await api.switchChurch('catedral-fatima');
+    const pubCatedral = await api.getPublicOverview();
+    expect(pubCatedral.settings.cathedralName).toBe('Catedral Nossa Senhora de Fátima');
+  });
 });

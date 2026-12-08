@@ -6,7 +6,7 @@ import { useCathedral } from '../../services/CathedralContext';
 import { MockApiError } from '../../services/mockApi';
 
 export function AdminLoginPage() {
-  const { login, showToast } = useCathedral();
+  const { login, showToast, activeChurch } = useCathedral();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from || '/secretaria';
@@ -55,7 +55,7 @@ export function AdminLoginPage() {
             />
             <div>
               <h1 className="font-heading text-3xl font-bold text-[#1B3B6F]">
-                Catedral Nossa Senhora de Fátima
+                {activeChurch.name}
               </h1>
               <p className="text-base text-[#4B5565] mt-1">Acesso da Secretaria</p>
             </div>

@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { Calendar, Home, Megaphone, Phone, WifiOff } from 'lucide-react';
+import { Calendar, ChevronDown, Home, Megaphone, Phone, WifiOff } from 'lucide-react';
 import { useCathedral } from '../services/CathedralContext';
 import { PwaInstallBanner } from './PwaInstallBanner';
 
@@ -11,13 +11,38 @@ const navItems = [
 ];
 
 export function PublicLayout() {
-  const { isOnline } = useCathedral();
+  const { isOnline, activeChurch, churches, switchChurch } = useCathedral();
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-transparent text-[#171D26]">
-      {/* Discreet demo environment ribbon */}
-      <div className="bg-[#132B52] text-[#FBF5E8] text-xs sm:text-sm py-1.5 px-4 text-center">
-        <span>Versão de demonstração — horários apenas para apresentação.</span>
+      {/* Discreet demo ribbon + simple church switcher */}
+      <div className="bg-[#132B52] text-[#FBF5E8] text-xs sm:text-sm py-1.5 px-4">
+        <div className="mx-auto max-w-4xl flex flex-wrap items-center justify-between gap-2">
+          <span>{activeChurch.diocese ?? activeChurch.cityState} · Demonstração</span>
+          {churches.length > 1 && (
+            <label className="inline-flex items-center gap-1.5">
+              <span className="sr-only">Escolher igreja</span>
+              <span className="relative inline-flex items-center">
+                <select
+                  aria-label="Trocar de igreja"
+                  value={activeChurch.id}
+                  onChange={(e) => void switchChurch(e.target.value)}
+                  className="appearance-none rounded-lg border border-[#C5A059]/60 bg-[#1B3B6F] pl-2.5 pr-7 py-1 text-xs sm:text-sm font-semibold text-[#FBF5E8] cursor-pointer hover:bg-[#234987]"
+                >
+                  {churches.map((c) => (
+                    <option key={c.id} value={c.id} className="bg-[#132B52] text-white">
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-[#FDE4A6]"
+                  aria-hidden="true"
+                />
+              </span>
+            </label>
+          )}
+        </div>
       </div>
 
       {/* PWA Install Banner (Android prompt / iOS tip, hidden once installed) */}
@@ -49,10 +74,10 @@ export function PublicLayout() {
             />
             <div>
               <p className="font-heading text-xl sm:text-2xl font-bold leading-tight text-[#1B3B6F]">
-                Catedral Nossa Senhora de Fátima
+                {activeChurch.name}
               </p>
               <p className="text-xs sm:text-sm text-[#4B5565]">
-                Paulo Afonso — BA · Central de Informações
+                {activeChurch.cityState} · Central de Informações
               </p>
             </div>
           </Link>
@@ -89,9 +114,9 @@ export function PublicLayout() {
         <div className="mx-auto max-w-4xl px-4 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#4B5565]">
           <div>
             <p className="font-heading text-lg font-semibold text-[#1B3B6F]">
-              Catedral Nossa Senhora de Fátima
+              {activeChurch.name}
             </p>
-            <p>Paulo Afonso — Bahia</p>
+            <p>{activeChurch.cityState}</p>
           </div>
           <div className="flex items-center gap-4">
             <Link

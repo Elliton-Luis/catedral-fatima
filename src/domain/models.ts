@@ -194,15 +194,45 @@ export interface AuditLog {
   undone?: boolean;
 }
 
-export interface Settings {
-  cathedralName: string;
+export interface ChurchLocation {
+  id: string;
+  name: string;
+  address: string;
+  mapsQuery: string;
+  summary?: string;
+  isPrimary?: boolean;
+  isSecretaryLocation?: boolean;
+}
+
+export interface SecretaryScheduleLine {
+  label: string;
+  hours: string;
+}
+
+export interface ChurchSummary {
+  id: string;
+  slug: string;
+  name: string;
+  shortName: string;
   cityState: string;
+  diocese?: string;
+}
+
+export interface Settings {
+  churchId?: string;
+  cathedralName: string;
+  shortName?: string;
+  cityState: string;
+  diocese?: string;
   address: string;
   culturalCenterAddress?: string;
   phone: string;
+  phoneNote?: string;
   whatsapp: string;
   email: string;
   secretaryHoursNote: string;
+  secretaryScheduleLines?: SecretaryScheduleLine[];
+  locations?: ChurchLocation[];
   mapsQuery: string;
   culturalCenterMapsQuery?: string;
   demoNoticeText: string;

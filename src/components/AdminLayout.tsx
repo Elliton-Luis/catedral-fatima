@@ -3,7 +3,7 @@ import { ArrowLeft, Eye, LogOut, ShieldCheck, WifiOff } from 'lucide-react';
 import { useCathedral } from '../services/CathedralContext';
 
 export function AdminLayout() {
-  const { session, sessionLoading, isOnline, logout, showToast } = useCathedral();
+  const { session, sessionLoading, isOnline, logout, showToast, activeChurch } = useCathedral();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -69,7 +69,7 @@ export function AdminLayout() {
             )}
             <div>
               <p className="font-heading text-xl font-bold text-[#1B3B6F] leading-tight">
-                Secretaria da Catedral
+                Secretaria — {activeChurch.name}
               </p>
               <p className="text-sm text-[#4B5565] flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-[#A67C2E]" aria-hidden="true" />

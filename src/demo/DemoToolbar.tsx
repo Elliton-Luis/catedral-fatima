@@ -20,7 +20,8 @@ import { useCathedral } from '../services/CathedralContext';
  * Para produção, basta remover este componente de App.tsx.
  */
 export function DemoToolbar() {
-  const { login, showToast, revision, triggerRefresh } = useCathedral();
+  const { login, showToast, revision, triggerRefresh, activeChurchId, churches, switchChurch } =
+    useCathedral();
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
@@ -119,6 +120,23 @@ export function DemoToolbar() {
           </div>
 
           <div className="grid grid-cols-1 gap-2 text-sm">
+            {churches.length > 1 && (
+              <label className="space-y-1 pb-1">
+                <span className="text-xs font-semibold text-blue-200">Igreja ativa:</span>
+                <select
+                  value={activeChurchId}
+                  onChange={(e) => void switchChurch(e.target.value)}
+                  className="w-full min-h-[42px] rounded-xl border border-white/20 bg-white/10 px-3 text-sm font-semibold text-white"
+                >
+                  {churches.map((c) => (
+                    <option key={c.id} value={c.id} className="bg-[#132B52] text-white">
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
             <button
               type="button"
               onClick={() => void enterAs('secretaria')}

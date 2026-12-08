@@ -1,0 +1,485 @@
+{
+  "version": 1,
+  "city": "Paulo Afonso — BA",
+  "defaultChurchId": "catedral-fatima",
+  "churches": [
+    {
+      "id": "catedral-fatima",
+      "slug": "catedral-fatima",
+      "name": "Catedral Nossa Senhora de Fátima",
+      "shortName": "Catedral",
+      "cityState": "Paulo Afonso — BA",
+      "diocese": "Diocese de Paulo Afonso",
+      "phone": "(75) 3281-1300",
+      "phoneNote": "Mesmo telefone para a Catedral e o Centro Cultural Lindinalva Cabral.",
+      "whatsapp": "557532811300",
+      "email": "secretaria@catedralfatima-demo.org.br",
+      "secretaryHoursNote": "Segunda a sexta: das 8h às 12h e das 14h às 17h30 · Sábado: das 8h às 12h · Domingo: fechada (atendimento na Catedral — somente o Salão Paroquial).",
+      "secretaryScheduleLines": [
+        { "label": "Segunda a sexta-feira", "hours": "8h às 12h · 14h às 17h30" },
+        { "label": "Sábado", "hours": "8h às 12h" },
+        { "label": "Domingo", "hours": "Fechada" }
+      ],
+      "locations": [
+        {
+          "id": "loc_lindinalva",
+          "name": "Centro Cultural Lindinalva Cabral",
+          "address": "Vila Poty, Paulo Afonso - BA, 48607-230",
+          "mapsQuery": "Centro de Cultura Lindinalva Cabral Vila Poty Paulo Afonso BA 48607-230",
+          "summary": "Missas todas as noites (19h), domingos (7h30, 10h, 17h e 19h), confissões (quarta a sexta) e adoração (quinta).",
+          "isPrimary": true
+        },
+        {
+          "id": "loc_salao",
+          "name": "Catedral (somente o Salão Paroquial)",
+          "address": "Av. Getúlio Vargas, nº 614 - Centro, Paulo Afonso - BA, 48601-000",
+          "mapsQuery": "Av. Getulio Vargas 614 Centro Paulo Afonso BA 48601-000",
+          "summary": "Missas da manhã de quinta, sexta e sábado (7h) e atendimento da Secretaria Paroquial.",
+          "isSecretaryLocation": true
+        }
+      ],
+      "users": [
+        {
+          "id": "usr_secretaria",
+          "name": "Maria de Lourdes",
+          "email": "secretaria@catedral-demo.local",
+          "role": "secretaria",
+          "active": true,
+          "passkeyEnrolled": true
+        },
+        {
+          "id": "usr_admin",
+          "name": "Pe. José Raimundo",
+          "email": "administracao@catedral-demo.local",
+          "role": "admin",
+          "active": true,
+          "passkeyEnrolled": true
+        }
+      ],
+      "priests": [
+        { "id": "priest_nemesio", "title": "Pe.", "name": "José Nemésio", "initials": "JN", "active": true },
+        { "id": "priest_jose", "title": "Pe.", "name": "José Raimundo", "initials": "JR", "active": true }
+      ],
+      "openingSchedules": [
+        { "id": "sched_0", "dayOfWeek": 0, "intervals": [{ "start": "06:30", "end": "12:00" }, { "start": "16:30", "end": "21:00" }], "closedAllDay": false },
+        { "id": "sched_1", "dayOfWeek": 1, "intervals": [{ "start": "07:00", "end": "12:30" }, { "start": "14:30", "end": "20:00" }], "closedAllDay": false },
+        { "id": "sched_2", "dayOfWeek": 2, "intervals": [{ "start": "07:00", "end": "12:30" }, { "start": "14:30", "end": "20:00" }], "closedAllDay": false },
+        { "id": "sched_3", "dayOfWeek": 3, "intervals": [{ "start": "07:00", "end": "12:30" }, { "start": "14:30", "end": "20:00" }], "closedAllDay": false },
+        { "id": "sched_4", "dayOfWeek": 4, "intervals": [{ "start": "06:30", "end": "12:30" }, { "start": "14:30", "end": "20:30" }], "closedAllDay": false },
+        { "id": "sched_5", "dayOfWeek": 5, "intervals": [{ "start": "06:30", "end": "12:30" }, { "start": "14:30", "end": "20:00" }], "closedAllDay": false },
+        { "id": "sched_6", "dayOfWeek": 6, "intervals": [{ "start": "06:30", "end": "12:00" }, { "start": "16:00", "end": "20:30" }], "closedAllDay": false }
+      ],
+      "recurringEvents": [
+        {
+          "id": "rec_missa_manha",
+          "title": "Santa Missa da Manhã",
+          "category": "missa",
+          "daysOfWeek": [4, 5, 6],
+          "startTime": "07:00",
+          "endTime": "08:00",
+          "location": "Catedral (somente o Salão Paroquial)",
+          "defaultPriestIds": ["priest_jose"],
+          "requiresConfirmation": false,
+          "notes": "Santa Missa matinal de quinta, sexta e sábado, celebrada na Catedral (somente o Salão Paroquial).",
+          "active": true
+        },
+        {
+          "id": "rec_missa_noite",
+          "title": "Santa Missa",
+          "category": "missa",
+          "daysOfWeek": [1, 2, 3, 4, 5, 6],
+          "startTime": "19:00",
+          "endTime": "20:00",
+          "location": "Centro Cultural Lindinalva Cabral",
+          "defaultPriestIds": ["priest_nemesio"],
+          "requiresConfirmation": false,
+          "notes": "Santa Missa diária às 19h, celebrada no Centro Cultural Lindinalva Cabral.",
+          "active": true
+        },
+        {
+          "id": "rec_missa_domingo_0730",
+          "title": "Santa Missa Dominical",
+          "category": "missa",
+          "daysOfWeek": [0],
+          "startTime": "07:30",
+          "endTime": "08:45",
+          "location": "Centro Cultural Lindinalva Cabral",
+          "defaultPriestIds": ["priest_jose"],
+          "requiresConfirmation": false,
+          "notes": "Primeira missa do domingo, no Centro Cultural Lindinalva Cabral.",
+          "active": true
+        },
+        {
+          "id": "rec_missa_domingo_1000",
+          "title": "Santa Missa Dominical",
+          "category": "missa",
+          "daysOfWeek": [0],
+          "startTime": "10:00",
+          "endTime": "11:15",
+          "location": "Centro Cultural Lindinalva Cabral",
+          "defaultPriestIds": ["priest_nemesio"],
+          "requiresConfirmation": false,
+          "notes": "Missa solene da comunidade, no Centro Cultural Lindinalva Cabral.",
+          "active": true
+        },
+        {
+          "id": "rec_missa_domingo_1700",
+          "title": "Santa Missa Dominical",
+          "category": "missa",
+          "daysOfWeek": [0],
+          "startTime": "17:00",
+          "endTime": "18:15",
+          "location": "Centro Cultural Lindinalva Cabral",
+          "defaultPriestIds": ["priest_jose"],
+          "requiresConfirmation": false,
+          "notes": "Missa da tarde de domingo, no Centro Cultural Lindinalva Cabral.",
+          "active": true
+        },
+        {
+          "id": "rec_missa_domingo_noite",
+          "title": "Santa Missa Dominical",
+          "category": "missa",
+          "daysOfWeek": [0],
+          "startTime": "19:00",
+          "endTime": "20:15",
+          "location": "Centro Cultural Lindinalva Cabral",
+          "defaultPriestIds": ["priest_nemesio"],
+          "requiresConfirmation": false,
+          "notes": "Missa da noite de domingo, no Centro Cultural Lindinalva Cabral.",
+          "active": true
+        },
+        {
+          "id": "rec_confissoes_manha",
+          "title": "Atendimento de Confissões (Manhã)",
+          "category": "confissao",
+          "daysOfWeek": [3, 4, 5],
+          "startTime": "09:00",
+          "endTime": "11:00",
+          "location": "Centro Cultural Lindinalva Cabral",
+          "defaultPriestIds": ["priest_nemesio"],
+          "requiresConfirmation": true,
+          "notes": "Atendimento por ordem de chegada no Centro Cultural Lindinalva Cabral. Sujeito à confirmação da secretaria.",
+          "active": true
+        },
+        {
+          "id": "rec_confissoes",
+          "title": "Atendimento de Confissões (Tarde)",
+          "category": "confissao",
+          "daysOfWeek": [3, 4, 5],
+          "startTime": "15:00",
+          "endTime": "17:00",
+          "location": "Centro Cultural Lindinalva Cabral",
+          "defaultPriestIds": ["priest_nemesio"],
+          "requiresConfirmation": true,
+          "notes": "Atendimento por ordem de chegada no Centro Cultural Lindinalva Cabral. Sujeito à confirmação da secretaria.",
+          "active": true
+        },
+        {
+          "id": "rec_adoracao",
+          "title": "Adoração ao Santíssimo Sacramento",
+          "category": "adoracao",
+          "daysOfWeek": [4],
+          "startTime": "17:30",
+          "endTime": "18:45",
+          "location": "Centro Cultural Lindinalva Cabral",
+          "defaultPriestIds": ["priest_jose"],
+          "requiresConfirmation": false,
+          "notes": "Exposição e Bênção do Santíssimo antes da Santa Missa.",
+          "active": true
+        }
+      ],
+      "announcements": [
+        {
+          "id": "ann_urgente_1",
+          "title": "Confissões no período de Natal",
+          "content": "Devido ao feriado de Natal, só teremos confissões no dia 24 pela manhã (das 9h às 11h), no Centro Cultural Lindinalva Cabral.",
+          "category": "celebracoes",
+          "important": true,
+          "expiresInDays": 5,
+          "authorName": "Maria de Lourdes"
+        },
+        {
+          "id": "ann_pastoral_2",
+          "title": "Santas Missas no Lindinalva e na Catedral",
+          "content": "Lembramos que as Santas Missas da noite (19h) e de domingo (7h30, 10h, 17h e 19h) acontecem no Centro Cultural Lindinalva Cabral. De quinta a sábado às 7h, a Santa Missa é na Catedral (somente o Salão Paroquial).",
+          "category": "celebracoes",
+          "important": false,
+          "expiresInDays": 10,
+          "authorName": "Pe. José Raimundo"
+        },
+        {
+          "id": "ann_comunidade_3",
+          "title": "Atendimento da Secretaria Paroquial",
+          "content": "A Secretaria Paroquial atende na Catedral (somente o Salão Paroquial — Av. Getúlio Vargas, nº 614), de segunda a sexta das 8h às 12h e das 14h às 17h30, e aos sábados das 8h às 12h. Telefone: (75) 3281-1300.",
+          "category": "funcionamento",
+          "important": false,
+          "authorName": "Pe. José Raimundo"
+        }
+      ]
+    },
+    {
+      "id": "perpetuo-socorro",
+      "slug": "perpetuo-socorro",
+      "name": "Paróquia Nossa Senhora do Perpétuo Socorro",
+      "shortName": "Paróquia",
+      "cityState": "Paulo Afonso — BA",
+      "diocese": "Diocese de Paulo Afonso",
+      "phone": "(75) 3281-2000 (exemplo)",
+      "phoneNote": "Atendimento da secretaria paroquial.",
+      "whatsapp": "557532812000",
+      "email": "secretaria@perpetuosocorro-demo.org.br",
+      "secretaryHoursNote": "Segunda a sexta: das 8h às 12h e das 14h às 17h · Sábado: das 8h às 11h30.",
+      "secretaryScheduleLines": [
+        { "label": "Segunda a sexta-feira", "hours": "8h às 12h · 14h às 17h" },
+        { "label": "Sábado", "hours": "8h às 11h30" },
+        { "label": "Domingo", "hours": "Fechada" }
+      ],
+      "locations": [
+        {
+          "id": "loc_ps_matriz",
+          "name": "Igreja Matriz do Perpétuo Socorro",
+          "address": "Bairro Perpetuo Socorro, Paulo Afonso - BA (endereço demonstrativo)",
+          "mapsQuery": "Paroquia Nossa Senhora do Perpetuo Socorro Paulo Afonso BA",
+          "summary": "Santas Missas, Novena Perpétua às quartas e confissões.",
+          "isPrimary": true,
+          "isSecretaryLocation": true
+        }
+      ],
+      "users": [
+        {
+          "id": "usr_ps_sec",
+          "name": "Ana Cláudia",
+          "email": "secretaria@perpetuosocorro-demo.local",
+          "role": "secretaria",
+          "active": true,
+          "passkeyEnrolled": true
+        },
+        {
+          "id": "usr_ps_admin",
+          "name": "Pe. Marcos Vinícius",
+          "email": "paroco@perpetuosocorro-demo.local",
+          "role": "admin",
+          "active": true,
+          "passkeyEnrolled": true
+        }
+      ],
+      "priests": [
+        { "id": "priest_ps_1", "title": "Pe.", "name": "Marcos Vinícius", "initials": "MV", "active": true }
+      ],
+      "openingSchedules": [
+        { "id": "sched_0", "dayOfWeek": 0, "intervals": [{ "start": "07:00", "end": "11:30" }, { "start": "17:00", "end": "20:30" }], "closedAllDay": false },
+        { "id": "sched_1", "dayOfWeek": 1, "intervals": [{ "start": "08:00", "end": "12:00" }, { "start": "14:00", "end": "19:30" }], "closedAllDay": false },
+        { "id": "sched_2", "dayOfWeek": 2, "intervals": [{ "start": "08:00", "end": "12:00" }, { "start": "14:00", "end": "19:30" }], "closedAllDay": false },
+        { "id": "sched_3", "dayOfWeek": 3, "intervals": [{ "start": "08:00", "end": "12:00" }, { "start": "14:00", "end": "20:30" }], "closedAllDay": false },
+        { "id": "sched_4", "dayOfWeek": 4, "intervals": [{ "start": "08:00", "end": "12:00" }, { "start": "14:00", "end": "20:30" }], "closedAllDay": false },
+        { "id": "sched_5", "dayOfWeek": 5, "intervals": [{ "start": "08:00", "end": "12:00" }, { "start": "14:00", "end": "20:00" }], "closedAllDay": false },
+        { "id": "sched_6", "dayOfWeek": 6, "intervals": [{ "start": "08:00", "end": "11:30" }, { "start": "17:30", "end": "20:30" }], "closedAllDay": false }
+      ],
+      "recurringEvents": [
+        {
+          "id": "rec_ps_missa_semana",
+          "title": "Santa Missa",
+          "category": "missa",
+          "daysOfWeek": [3, 5, 6],
+          "startTime": "19:00",
+          "endTime": "20:00",
+          "location": "Igreja Matriz do Perpétuo Socorro",
+          "defaultPriestIds": ["priest_ps_1"],
+          "requiresConfirmation": false,
+          "active": true
+        },
+        {
+          "id": "rec_ps_missa_dom_manha",
+          "title": "Santa Missa Dominical",
+          "category": "missa",
+          "daysOfWeek": [0],
+          "startTime": "08:00",
+          "endTime": "09:15",
+          "location": "Igreja Matriz do Perpétuo Socorro",
+          "defaultPriestIds": ["priest_ps_1"],
+          "requiresConfirmation": false,
+          "active": true
+        },
+        {
+          "id": "rec_ps_missa_dom_noite",
+          "title": "Santa Missa Dominical",
+          "category": "missa",
+          "daysOfWeek": [0],
+          "startTime": "18:30",
+          "endTime": "19:45",
+          "location": "Igreja Matriz do Perpétuo Socorro",
+          "defaultPriestIds": ["priest_ps_1"],
+          "requiresConfirmation": false,
+          "active": true
+        },
+        {
+          "id": "rec_ps_confissoes",
+          "title": "Atendimento de Confissões",
+          "category": "confissao",
+          "daysOfWeek": [4, 5],
+          "startTime": "15:00",
+          "endTime": "17:00",
+          "location": "Igreja Matriz do Perpétuo Socorro",
+          "defaultPriestIds": ["priest_ps_1"],
+          "requiresConfirmation": true,
+          "notes": "Atendimento por ordem de chegada. Sujeito à confirmação da secretaria.",
+          "active": true
+        },
+        {
+          "id": "rec_ps_adoracao",
+          "title": "Adoração ao Santíssimo",
+          "category": "adoracao",
+          "daysOfWeek": [4],
+          "startTime": "18:00",
+          "endTime": "19:00",
+          "location": "Igreja Matriz do Perpétuo Socorro",
+          "defaultPriestIds": ["priest_ps_1"],
+          "requiresConfirmation": false,
+          "active": true
+        }
+      ],
+      "announcements": [
+        {
+          "id": "ann_ps_1",
+          "title": "Novena Perpétua às quartas-feiras",
+          "content": "Todas as quartas-feiras, às 19h, celebramos a Santa Missa com a Novena de Nossa Senhora do Perpétuo Socorro.",
+          "category": "celebracoes",
+          "important": true,
+          "expiresInDays": 14,
+          "authorName": "Ana Cláudia"
+        }
+      ]
+    },
+    {
+      "id": "sao-francisco-btn",
+      "slug": "sao-francisco-btn",
+      "name": "Paróquia São Francisco de Assis (BTN)",
+      "shortName": "Paróquia",
+      "cityState": "Paulo Afonso — BA",
+      "diocese": "Diocese de Paulo Afonso",
+      "phone": "(75) 3282-3000 (exemplo)",
+      "phoneNote": "Secretaria paroquial do BTN.",
+      "whatsapp": "557532823000",
+      "email": "secretaria@saofranciscobtn-demo.org.br",
+      "secretaryHoursNote": "Terça a sábado: das 8h às 12h e das 14h às 17h.",
+      "secretaryScheduleLines": [
+        { "label": "Terça a sexta-feira", "hours": "8h às 12h · 14h às 17h" },
+        { "label": "Sábado", "hours": "8h às 12h" },
+        { "label": "Domingo e segunda-feira", "hours": "Fechada" }
+      ],
+      "locations": [
+        {
+          "id": "loc_sf_matriz",
+          "name": "Igreja Matriz São Francisco de Assis",
+          "address": "Bairro Tancredo Neves (BTN), Paulo Afonso - BA (endereço demonstrativo)",
+          "mapsQuery": "Paroquia Sao Francisco de Assis BTN Paulo Afonso BA",
+          "summary": "Santas Missas, confissões, adoração e atendimento da secretaria.",
+          "isPrimary": true,
+          "isSecretaryLocation": true
+        }
+      ],
+      "users": [
+        {
+          "id": "usr_sf_sec",
+          "name": "Terezinha Silva",
+          "email": "secretaria@saofranciscobtn-demo.local",
+          "role": "secretaria",
+          "active": true,
+          "passkeyEnrolled": true
+        },
+        {
+          "id": "usr_sf_admin",
+          "name": "Frei Sebastião",
+          "email": "paroco@saofranciscobtn-demo.local",
+          "role": "admin",
+          "active": true,
+          "passkeyEnrolled": true
+        }
+      ],
+      "priests": [
+        { "id": "priest_sf_1", "title": "Frei", "name": "Sebastião", "initials": "FS", "active": true }
+      ],
+      "openingSchedules": [
+        { "id": "sched_0", "dayOfWeek": 0, "intervals": [{ "start": "06:30", "end": "11:00" }, { "start": "17:00", "end": "20:30" }], "closedAllDay": false },
+        { "id": "sched_1", "dayOfWeek": 1, "intervals": [], "closedAllDay": true },
+        { "id": "sched_2", "dayOfWeek": 2, "intervals": [{ "start": "08:00", "end": "12:00" }, { "start": "14:00", "end": "20:00" }], "closedAllDay": false },
+        { "id": "sched_3", "dayOfWeek": 3, "intervals": [{ "start": "08:00", "end": "12:00" }, { "start": "14:00", "end": "20:00" }], "closedAllDay": false },
+        { "id": "sched_4", "dayOfWeek": 4, "intervals": [{ "start": "08:00", "end": "12:00" }, { "start": "14:00", "end": "20:00" }], "closedAllDay": false },
+        { "id": "sched_5", "dayOfWeek": 5, "intervals": [{ "start": "08:00", "end": "12:00" }, { "start": "14:00", "end": "20:00" }], "closedAllDay": false },
+        { "id": "sched_6", "dayOfWeek": 6, "intervals": [{ "start": "08:00", "end": "12:00" }, { "start": "17:30", "end": "20:30" }], "closedAllDay": false }
+      ],
+      "recurringEvents": [
+        {
+          "id": "rec_sf_missa_semana",
+          "title": "Santa Missa",
+          "category": "missa",
+          "daysOfWeek": [2, 4, 5, 6],
+          "startTime": "19:00",
+          "endTime": "20:00",
+          "location": "Igreja Matriz São Francisco de Assis",
+          "defaultPriestIds": ["priest_sf_1"],
+          "requiresConfirmation": false,
+          "active": true
+        },
+        {
+          "id": "rec_sf_missa_dom_manha",
+          "title": "Santa Missa Dominical",
+          "category": "missa",
+          "daysOfWeek": [0],
+          "startTime": "07:00",
+          "endTime": "08:15",
+          "location": "Igreja Matriz São Francisco de Assis",
+          "defaultPriestIds": ["priest_sf_1"],
+          "requiresConfirmation": false,
+          "active": true
+        },
+        {
+          "id": "rec_sf_missa_dom_noite",
+          "title": "Santa Missa Dominical",
+          "category": "missa",
+          "daysOfWeek": [0],
+          "startTime": "19:00",
+          "endTime": "20:15",
+          "location": "Igreja Matriz São Francisco de Assis",
+          "defaultPriestIds": ["priest_sf_1"],
+          "requiresConfirmation": false,
+          "active": true
+        },
+        {
+          "id": "rec_sf_confissoes",
+          "title": "Atendimento de Confissões",
+          "category": "confissao",
+          "daysOfWeek": [3, 5],
+          "startTime": "09:00",
+          "endTime": "11:30",
+          "location": "Igreja Matriz São Francisco de Assis",
+          "defaultPriestIds": ["priest_sf_1"],
+          "requiresConfirmation": true,
+          "active": true
+        },
+        {
+          "id": "rec_sf_adoracao",
+          "title": "Adoração ao Santíssimo",
+          "category": "adoracao",
+          "daysOfWeek": [4],
+          "startTime": "18:00",
+          "endTime": "18:50",
+          "location": "Igreja Matriz São Francisco de Assis",
+          "defaultPriestIds": ["priest_sf_1"],
+          "requiresConfirmation": false,
+          "active": true
+        }
+      ],
+      "announcements": [
+        {
+          "id": "ann_sf_1",
+          "title": "Expediente da Secretaria no BTN",
+          "content": "Lembramos que às segundas-feiras a igreja e a secretaria ficam fechadas para manutenção. Retornamos na terça-feira às 8h.",
+          "category": "funcionamento",
+          "important": false,
+          "authorName": "Terezinha Silva"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import type { Session, UserRole } from '../domain/models';
+import type { ChurchSummary, Session, UserRole } from '../domain/models';
+import { DEFAULT_CHURCH_ID, getAvailableChurches } from '../domain/seed';
 import { mockApi, MockApiError } from './mockApi';
 
 export interface ToastMessage {
@@ -10,6 +11,10 @@ export interface ToastMessage {
 }
 
 interface CathedralContextValue {
+  activeChurchId: string;
+  churches: ChurchSummary[];
+  activeChurch: ChurchSummary;
+  switchChurch: (churchId: string) => Promise<void>;
   session: Session | null;
   sessionLoading: boolean;
   isOnline: boolean;
@@ -27,6 +32,8 @@ interface CathedralContextValue {
 const CathedralContext = createContext<CathedralContextValue | null>(null);
 
 export function CathedralProvider({ children }: { children: React.ReactNode }) {
+  const [churches, setChurches] = useState<ChurchSummary[]>(() => getAvailableChurches());
+  const [activeChurchId, setActiveChurchId] = useState<string>(DEFAULT_CHURCH_ID);
   const [session, setSession] = useState<Session | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(
@@ -44,16 +51,42 @@ export function CathedralProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const loadChurches = useCallback(async () => {
+    const res = await mockApi.getChurches();
+    setChurches(res.churches);
+    setActiveChurchId(res.activeChurchId);
+  }, []);
+
   useEffect(() => {
+    void loadChurches();
     void loadSession();
     const unsub = mockApi.subscribe((reason) => {
       setRevision((r) => r + 1);
-      if (reason === 'session') {
+      if (reason === 'session' || reason === 'church') {
         void loadSession();
+      }
+      if (reason === 'church') {
+        void loadChurches();
       }
     });
     return unsub;
-  }, [loadSession]);
+  }, [loadChurches, loadSession]);
+
+  const activeChurch =
+    churches.find((c) => c.id === activeChurchId) ??
+    churches[0] ?? {
+      id: DEFAULT_CHURCH_ID,
+      slug: DEFAULT_CHURCH_ID,
+      name: 'Catedral Nossa Senhora de Fátima',
+      shortName: 'Catedral',
+      cityState: 'Paulo Afonso — BA',
+    };
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.title = `${activeChurch.name} — Central de Informações`;
+    }
+  }, [activeChurch.name]);
 
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
@@ -88,6 +121,19 @@ export function CathedralProvider({ children }: { children: React.ReactNode }) {
   );
 
   const dismissToast = useCallback(() => setToast(null), []);
+
+  const switchChurch = useCallback(
+    async (churchId: string) => {
+      await mockApi.switchChurch(churchId);
+      setActiveChurchId(churchId);
+      await loadSession();
+      const target = churches.find((c) => c.id === churchId);
+      if (target) {
+        showToast(`Exibindo: ${target.name}`, 'info');
+      }
+    },
+    [churches, loadSession, showToast]
+  );
 
   const login = useCallback(async (role: UserRole) => {
     const s = await mockApi.loginWithPasskeyDemo(role);
@@ -126,6 +172,10 @@ export function CathedralProvider({ children }: { children: React.ReactNode }) {
   return (
     <CathedralContext.Provider
       value={{
+        activeChurchId,
+        churches,
+        activeChurch,
+        switchChurch,
         session,
         sessionLoading,
         isOnline,

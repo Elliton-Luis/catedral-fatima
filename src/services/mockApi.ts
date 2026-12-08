@@ -6,6 +6,7 @@ import type {
   AuditEntityType,
   AuditLog,
   CathedralDatabase,
+  ChurchSummary,
   ComputedOccurrence,
   DayOfWeek,
   EventCategory,
@@ -22,6 +23,7 @@ import type {
   User,
   UserRole,
 } from '../domain/models';
+import { getAvailableChurches } from '../domain/seed';
 import {
   addDaysToDateKey,
   getMonthDateKeys,
@@ -140,8 +142,69 @@ export class MockApiService {
     this.latencyMs = options.latencyMs ?? 70;
   }
 
-  subscribe(listener: (reason: 'db' | 'session') => void): () => void {
+  subscribe(listener: (reason: 'db' | 'session' | 'church') => void): () => void {
     return this.repo.subscribe(listener);
+  }
+
+  // ==================== MULTI-CHURCH / JSON ====================
+
+  async getChurches(): Promise<{ activeChurchId: string; churches: ChurchSummary[] }> {
+    return {
+      activeChurchId: this.repo.getActiveChurchId(),
+      churches: getAvailableChurches(),
+    };
+  }
+
+  async switchChurch(churchId: string): Promise<void> {
+    this.repo.setActiveChurchId(churchId);
+  }
+
+  async exportChurchJson(): Promise<string> {
+    const db = this.repo.loadDatabase();
+    return JSON.stringify(db, null, 2);
+  }
+
+  async importChurchJson(jsonText: string): Promise<void> {
+    await this.simulateNetwork(true);
+    const db = this.repo.loadDatabase();
+    const session = this.requireSession(db, 'admin', true);
+
+    let parsed: CathedralDatabase;
+    try {
+      parsed = JSON.parse(jsonText) as CathedralDatabase;
+    } catch {
+      throw new MockApiError('VALIDATION', 'O arquivo JSON não é válido. Verifique o formato.');
+    }
+
+    if (
+      !parsed ||
+      !parsed.settings ||
+      !Array.isArray(parsed.openingSchedules) ||
+      !Array.isArray(parsed.recurringEvents)
+    ) {
+      throw new MockApiError(
+        'VALIDATION',
+        'O JSON não contém os campos esperados (settings, openingSchedules, recurringEvents).'
+      );
+    }
+
+    const previous = structuredClone(db);
+    const merged: CathedralDatabase = {
+      ...db,
+      ...parsed,
+      schemaVersion: db.schemaVersion,
+    };
+
+    this.recordAudit(
+      merged,
+      session,
+      'system',
+      'json_import',
+      'Importou configuração completa da igreja via JSON',
+      { cathedralName: previous.settings.cathedralName },
+      { cathedralName: merged.settings.cathedralName }
+    );
+    this.repo.saveDatabase(merged);
   }
 
   setLatency(ms: number): void {
