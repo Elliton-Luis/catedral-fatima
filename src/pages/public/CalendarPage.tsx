@@ -27,14 +27,13 @@ import { mockApi } from '../../services/mockApi';
 import { useCathedral } from '../../services/CathedralContext';
 import { OccurrenceStatusBadge } from '../../components/StatusBadges';
 
-type FilterType = 'todas' | 'missa' | 'confissao' | 'adoracao' | 'oracao' | 'outras';
+type FilterType = 'todas' | 'missa' | 'confissao' | 'adoracao' | 'outras';
 
 const FILTER_OPTIONS: { id: FilterType; label: string }[] = [
   { id: 'todas', label: 'Todas' },
   { id: 'missa', label: 'Missas' },
   { id: 'confissao', label: 'Confissões' },
   { id: 'adoracao', label: 'Adoração' },
-  { id: 'oracao', label: 'Orações' },
   { id: 'outras', label: 'Outras' },
 ];
 
@@ -43,8 +42,7 @@ function matchesFilter(cat: EventCategory, filter: FilterType): boolean {
   if (filter === 'missa') return cat === 'missa' || cat === 'missa_extraordinaria';
   if (filter === 'confissao') return cat === 'confissao';
   if (filter === 'adoracao') return cat === 'adoracao';
-  if (filter === 'oracao') return cat === 'oracao';
-  return cat === 'novena' || cat === 'festividade' || cat === 'outra';
+  return cat === 'novena' || cat === 'festividade' || cat === 'oracao' || cat === 'outra';
 }
 
 export function CalendarPage() {
@@ -275,7 +273,7 @@ export function CalendarPage() {
             Calendário Paroquial
           </h1>
           <p className="text-base text-[#3D4654]">
-            Toque em um dia para ver os horários de missas, confissões e orações.
+            Toque em um dia para ver os horários de missas, confissões e adoração.
           </p>
         </div>
 
@@ -513,14 +511,6 @@ export function CalendarPage() {
                   aria-hidden="true"
                 />
                 Adoração
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  className="h-3.5 w-3.5 rounded-[3px]"
-                  style={{ backgroundColor: '#059669' }}
-                  aria-hidden="true"
-                />
-                Orações
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span

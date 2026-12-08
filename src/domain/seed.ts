@@ -17,7 +17,7 @@ import {
 } from './dateUtils';
 import { buildRecurringOccurrenceId } from './rules';
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /**
  * Generates realistic, clearly demonstrative seed data relative to the current date
@@ -27,19 +27,16 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
   const todayKey = toBahiaDateKey(now);
   const tomorrowKey = addDaysToDateKey(todayKey, 1);
   const dayAfterTomorrowKey = addDaysToDateKey(todayKey, 2);
-  const inThreeDaysKey = addDaysToDateKey(todayKey, 3);
   const yesterdayKey = addDaysToDateKey(todayKey, -1);
   const effectiveFrom = addDaysToDateKey(todayKey, -30);
 
   const todayDow = getDayOfWeekFromDateKey(todayKey);
-  const inThreeDaysDow = getDayOfWeekFromDateKey(inThreeDaysKey);
 
   // Confissões padrão: quarta (3), quinta (4) e sexta (5)
   const confessionDays: DayOfWeek[] = [3, 4, 5];
 
-  // Ensure adoration occurs on Thursday and also within the next 3 days
-  const adorationDaysSet = new Set<DayOfWeek>([4, inThreeDaysDow]);
-  const adorationDays = Array.from(adorationDaysSet).sort((a, b) => a - b);
+  // Adoração somente às quintas-feiras (4)
+  const adorationDays: DayOfWeek[] = [4];
 
   const users: User[] = [
     {
@@ -235,20 +232,6 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       defaultPriestIds: ['priest_antonio'],
       requiresConfirmation: false,
       notes: 'Missa da noite de domingo, no Centro de Cultura.',
-      active: true,
-      effectiveFrom,
-    },
-    {
-      id: 'rec_oracao_meio_dia',
-      title: 'Oração do Meio-Dia (Ângelus e Terço)',
-      category: 'oracao',
-      daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
-      startTime: '12:00',
-      endTime: '12:30',
-      location: 'Capela do Santíssimo',
-      defaultPriestIds: [],
-      requiresConfirmation: false,
-      notes: 'Momento diário de oração aberto a todos os fiéis.',
       active: true,
       effectiveFrom,
     },

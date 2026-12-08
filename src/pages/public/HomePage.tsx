@@ -250,9 +250,9 @@ export function HomePage() {
           <ChevronRight className="h-5 w-5 shrink-0 text-[#6B7280]" aria-hidden="true" />
         </Link>
 
-        {/* 3. Próxima atividade (Oração do meio-dia / Adoração) */}
+        {/* 3. Próxima atividade (Adoração ao Santíssimo) */}
         <Link
-          to="/calendario"
+          to="/calendario?filtro=adoracao"
           className="flex items-center gap-4 px-5 py-4.5 hover:bg-[#FAF8F3] transition-colors min-h-[82px]"
         >
           <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F3EFE6] text-[#1B3B6F]">
@@ -260,12 +260,12 @@ export function HomePage() {
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-lg font-bold text-[#171D26]">
-              {data.nextActivity ? data.nextActivity.title : 'Oração do meio-dia'}
+              {data.nextActivity ? data.nextActivity.title : 'Adoração ao Santíssimo'}
             </p>
             <p className="text-base text-[#3D4654]">
               {data.nextActivity
                 ? `${formatRelativeDayLabel(data.nextActivity.date, todayKey)}, às ${formatTimeBr(data.nextActivity.startTime)}`
-                : 'Toque para ver os horários'}
+                : 'Às quintas-feiras'}
             </p>
           </div>
           <ChevronRight className="h-5 w-5 shrink-0 text-[#6B7280]" aria-hidden="true" />
