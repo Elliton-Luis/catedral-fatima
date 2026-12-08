@@ -12,9 +12,11 @@ import {
 } from 'lucide-react';
 import type { ComputedOccurrence, EventCategory, Priest } from '../../domain/models';
 import {
+  addDaysToDateKey,
   capitalize,
   DAY_NAMES_SHORT,
   formatFullDateBr,
+  formatRelativeDayLabel,
   formatTimeBr,
   getBahiaParts,
   getDayOfWeekFromDateKey,
@@ -29,12 +31,12 @@ import { OccurrenceStatusBadge } from '../../components/StatusBadges';
 
 type FilterType = 'todas' | 'missa' | 'confissao' | 'adoracao' | 'outras';
 
-const FILTER_OPTIONS: { id: FilterType; label: string }[] = [
+const FILTER_OPTIONS: { id: FilterType; label: string; color?: string }[] = [
   { id: 'todas', label: 'Todas' },
-  { id: 'missa', label: 'Missas' },
-  { id: 'confissao', label: 'Confissões' },
-  { id: 'adoracao', label: 'Adoração' },
-  { id: 'outras', label: 'Outras' },
+  { id: 'missa', label: 'Missas', color: '#1D4ED8' },
+  { id: 'confissao', label: 'Confissões', color: '#D97706' },
+  { id: 'adoracao', label: 'Adoração', color: '#7C3AED' },
+  { id: 'outras', label: 'Outras', color: '#DB2777' },
 ];
 
 function matchesFilter(cat: EventCategory, filter: FilterType): boolean {
@@ -43,6 +45,13 @@ function matchesFilter(cat: EventCategory, filter: FilterType): boolean {
   if (filter === 'confissao') return cat === 'confissao';
   if (filter === 'adoracao') return cat === 'adoracao';
   return cat === 'novena' || cat === 'festividade' || cat === 'oracao' || cat === 'outra';
+}
+
+function getCategorySquareColor(cat: EventCategory): string {
+  if (cat === 'missa' || cat === 'missa_extraordinaria') return '#1D4ED8';
+  if (cat === 'confissao') return '#D97706';
+  if (cat === 'adoracao') return '#7C3AED';
+  return '#DB2777';
 }
 
 export function CalendarPage() {
@@ -63,7 +72,6 @@ export function CalendarPage() {
   const [loading, setLoading] = useState(true);
   const dayDetailsRef = useRef<HTMLElement | null>(null);
 
-  // Sync initial clock once so DemoClock advances reflect accurately
   useEffect(() => {
     let active = true;
     mockApi.getCurrentNowIso().then((iso) => {
@@ -128,6 +136,15 @@ export function CalendarPage() {
     [byDate, selectedDate]
   );
 
+  const selectDateAndSyncMonth = (nextDateKey: string) => {
+    setSelectedDate(nextDateKey);
+    const [y, m] = nextDateKey.split('-').map(Number);
+    if (y && m && (y !== year || m !== month)) {
+      setYear(y);
+      setMonth(m);
+    }
+  };
+
   const goPrevMonth = () => {
     if (month === 1) {
       setYear((y) => y - 1);
@@ -148,12 +165,7 @@ export function CalendarPage() {
 
   const goToday = () => {
     if (!todayKey) return;
-    const [y, m] = todayKey.split('-').map(Number);
-    if (y && m) {
-      setYear(y);
-      setMonth(m);
-      setSelectedDate(todayKey);
-    }
+    selectDateAndSyncMonth(todayKey);
   };
 
   const handleFilterChange = (next: FilterType) => {
@@ -167,20 +179,12 @@ export function CalendarPage() {
   };
 
   const renderPriestNames = (occ: ComputedOccurrence) => {
-    if (occ.priestPending) return 'Sacerdote ainda não definido';
+    if (occ.priestPending) return 'Ainda não definido';
     const names = occ.priestIds
       .map((id) => priests.find((p) => p.id === id))
       .filter((p): p is Priest => Boolean(p))
       .map(formatPriestName);
     return names.length > 0 ? names.join(', ') : null;
-  };
-
-  const getCategorySquareColor = (cat: EventCategory) => {
-    if (cat === 'missa' || cat === 'missa_extraordinaria') return '#1D4ED8';
-    if (cat === 'confissao') return '#D97706';
-    if (cat === 'adoracao') return '#7C3AED';
-    if (cat === 'oracao') return '#059669';
-    return '#DB2777';
   };
 
   const renderEventCard = (occ: ComputedOccurrence) => {
@@ -266,18 +270,18 @@ export function CalendarPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* Header & View Toggle */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="font-heading text-3xl sm:text-4xl font-bold text-[#1B3B6F]">
-            Calendário Paroquial
+            Calendário
           </h1>
           <p className="text-base text-[#3D4654]">
-            Toque em um dia para ver os horários de missas, confissões e adoração.
+            Toque em um dia para ver os horários e locais por extenso.
           </p>
         </div>
 
-        {/* View Toggle */}
         <div className="inline-flex rounded-xl border border-[#E3DDD1] bg-white p-1 self-start">
           <button
             type="button"
@@ -304,242 +308,276 @@ export function CalendarPage() {
         </div>
       </div>
 
-      {/* Month Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E3DDD1] bg-white p-3.5">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={goPrevMonth}
-            aria-label="Mês anterior"
-            className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E3DDD1] hover:bg-[#FAF8F3]"
-          >
-            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <h2 className="font-heading text-2xl font-bold text-[#1B3B6F] min-w-[180px] text-center">
-            {capitalize(MONTH_NAMES_FULL[month - 1] ?? '')} de {year}
-          </h2>
-          <button
-            type="button"
-            onClick={goNextMonth}
-            aria-label="Próximo mês"
-            className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E3DDD1] hover:bg-[#FAF8F3]"
-          >
-            <ChevronRight className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onClick={goToday}
-          className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-[#1B3B6F] px-4 py-2 text-sm font-semibold text-[#1B3B6F] hover:bg-[#E9EFF7]"
-        >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          <span>Ir para hoje</span>
-        </button>
-      </div>
-
-      {/* Category Filter */}
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo de atividade">
-        {FILTER_OPTIONS.map((opt) => (
-          <button
-            key={opt.id}
-            type="button"
-            onClick={() => handleFilterChange(opt.id)}
-            aria-pressed={filter === opt.id}
-            className={`min-h-[44px] rounded-full px-4 py-2 text-sm font-semibold border transition-colors ${
-              filter === opt.id
-                ? 'bg-[#1B3B6F] text-white border-[#1B3B6F]'
-                : 'bg-white text-[#1D2430] border-[#E3DDD1] hover:bg-[#E9EFF7]'
-            }`}
-          >
-            {opt.label}
-          </button>
-        ))}
+      {/* Unified Filter + Color Legend Bar */}
+      <div
+        className="flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label="Filtrar por atividade e ver cores"
+      >
+        {FILTER_OPTIONS.map((opt) => {
+          const active = filter === opt.id;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => handleFilterChange(opt.id)}
+              aria-pressed={active}
+              className={`inline-flex min-h-[48px] items-center gap-2 rounded-full px-4 py-2 text-base font-semibold border transition-colors ${
+                active
+                  ? 'bg-[#1B3B6F] text-white border-[#1B3B6F]'
+                  : 'bg-white text-[#171D26] border-[#E3DDD1] hover:bg-[#FAF8F3] hover:border-[#1B3B6F]'
+              }`}
+            >
+              {opt.color && (
+                <span
+                  className={`h-3.5 w-3.5 rounded-[3px] shrink-0 ${
+                    active ? 'ring-1 ring-white/80' : ''
+                  }`}
+                  style={{ backgroundColor: opt.color }}
+                  aria-hidden="true"
+                />
+              )}
+              <span>{opt.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {loading ? (
         <div className="h-72 rounded-2xl bg-[#F3EFE6] animate-pulse" />
       ) : viewMode === 'mes' ? (
-        <div className="space-y-6">
-          {/* Monthly Grid */}
-          <div className="rounded-2xl border border-[#E3DDD1] bg-white p-3 sm:p-4">
-            <div className="grid grid-cols-7 text-center text-xs sm:text-sm font-semibold text-[#4B5565] pb-2 border-b border-[#F0EAE0]">
-              {([0, 1, 2, 3, 4, 5, 6] as const).map((d) => (
-                <div key={d} className="py-1">
-                  {DAY_NAMES_SHORT[d]}
-                </div>
-              ))}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-6 items-start">
+          {/* Left column: Month navigation + Grid */}
+          <div className="rounded-2xl border border-[#E3DDD1] bg-white p-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={goPrevMonth}
+                  aria-label="Mês anterior"
+                  className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E3DDD1] hover:bg-[#FAF8F3]"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#1B3B6F] min-w-[165px] text-center">
+                  {capitalize(MONTH_NAMES_FULL[month - 1] ?? '')} {year}
+                </h2>
+                <button
+                  type="button"
+                  onClick={goNextMonth}
+                  aria-label="Próximo mês"
+                  className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E3DDD1] hover:bg-[#FAF8F3]"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={goToday}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#1B3B6F] px-3.5 py-2 text-sm font-bold text-[#1B3B6F] hover:bg-[#E9EFF7]"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Hoje</span>
+              </button>
             </div>
 
-            <div className="grid grid-cols-7 gap-1 pt-2">
-              {Array.from({ length: leadingBlanks }).map((_, idx) => (
-                <div key={`blank_${idx}`} aria-hidden="true" />
-              ))}
+            <div>
+              <div className="grid grid-cols-7 text-center text-sm font-semibold text-[#3D4654] pb-2 border-b border-[#F0EAE0]">
+                {([0, 1, 2, 3, 4, 5, 6] as const).map((d) => (
+                  <div key={d} className="py-1">
+                    {DAY_NAMES_SHORT[d]}
+                  </div>
+                ))}
+              </div>
 
-              {monthKeys.map((dateKey) => {
-                const dayNum = Number(dateKey.split('-')[2]);
-                const dayEvents = byDate.get(dateKey) ?? [];
-                const activeEvents = dayEvents.filter((e) => e.effectiveStatus !== 'cancelada');
-                const isSelected = selectedDate === dateKey;
-                const isToday = todayKey === dateKey;
+              <div className="grid grid-cols-7 gap-1.5 pt-2">
+                {Array.from({ length: leadingBlanks }).map((_, idx) => (
+                  <div key={`blank_${idx}`} aria-hidden="true" />
+                ))}
 
-                const activitySquares: { key: string; color: string; selectedColor: string; label: string }[] = [];
-                if (
-                  activeEvents.some(
-                    (e) => e.category === 'missa' || e.category === 'missa_extraordinaria'
-                  )
-                ) {
-                  activitySquares.push({
-                    key: 'missa',
-                    color: '#1D4ED8',
-                    selectedColor: '#93C5FD',
-                    label: 'Missas',
-                  });
-                }
-                if (activeEvents.some((e) => e.category === 'confissao')) {
-                  activitySquares.push({
-                    key: 'confissao',
-                    color: '#D97706',
-                    selectedColor: '#FCD34D',
-                    label: 'Confissões',
-                  });
-                }
-                if (activeEvents.some((e) => e.category === 'adoracao')) {
-                  activitySquares.push({
-                    key: 'adoracao',
-                    color: '#7C3AED',
-                    selectedColor: '#C4B5FD',
-                    label: 'Adoração',
-                  });
-                }
-                if (activeEvents.some((e) => e.category === 'oracao')) {
-                  activitySquares.push({
-                    key: 'oracao',
-                    color: '#059669',
-                    selectedColor: '#6EE7B7',
-                    label: 'Orações',
-                  });
-                }
-                if (
-                  activeEvents.some(
-                    (e) =>
-                      e.category === 'novena' ||
-                      e.category === 'festividade' ||
-                      e.category === 'outra'
-                  )
-                ) {
-                  activitySquares.push({
-                    key: 'outras',
-                    color: '#DB2777',
-                    selectedColor: '#F9A8D4',
-                    label: 'Outras atividades',
-                  });
-                }
+                {monthKeys.map((dateKey) => {
+                  const dayNum = Number(dateKey.split('-')[2]);
+                  const dayEvents = byDate.get(dateKey) ?? [];
+                  const activeEvents = dayEvents.filter((e) => e.effectiveStatus !== 'cancelada');
+                  const isSelected = selectedDate === dateKey;
+                  const isToday = todayKey === dateKey;
 
-                return (
-                  <button
-                    key={dateKey}
-                    type="button"
-                    onClick={() => {
-                      setSelectedDate(dateKey);
-                      window.setTimeout(() => {
-                        dayDetailsRef.current?.scrollIntoView({
-                          behavior: 'smooth',
-                          block: 'nearest',
-                        });
-                      }, 50);
-                    }}
-                    aria-label={`${formatFullDateBr(dateKey)}, ${dayEvents.length} atividades`}
-                    aria-pressed={isSelected}
-                    className={`min-h-[60px] sm:min-h-[72px] rounded-xl p-1.5 flex flex-col items-center justify-between border transition-colors ${
-                      isSelected
-                        ? 'bg-[#1B3B6F] text-white border-[#1B3B6F] shadow-xs'
-                        : isToday
-                          ? 'bg-[#FBF5E8] text-[#171D26] border-2 border-[#A67C2E]'
-                          : 'bg-white text-[#171D26] border-[#ECE6DA] hover:bg-[#FAF8F3] hover:border-[#1B3B6F]'
-                    }`}
-                  >
-                    <span className="text-base font-bold leading-none pt-0.5">{dayNum}</span>
+                  const activitySquares: {
+                    key: string;
+                    color: string;
+                    selectedColor: string;
+                    label: string;
+                  }[] = [];
+                  if (
+                    activeEvents.some(
+                      (e) => e.category === 'missa' || e.category === 'missa_extraordinaria'
+                    )
+                  ) {
+                    activitySquares.push({
+                      key: 'missa',
+                      color: '#1D4ED8',
+                      selectedColor: '#93C5FD',
+                      label: 'Missas',
+                    });
+                  }
+                  if (activeEvents.some((e) => e.category === 'confissao')) {
+                    activitySquares.push({
+                      key: 'confissao',
+                      color: '#D97706',
+                      selectedColor: '#FCD34D',
+                      label: 'Confissões',
+                    });
+                  }
+                  if (activeEvents.some((e) => e.category === 'adoracao')) {
+                    activitySquares.push({
+                      key: 'adoracao',
+                      color: '#7C3AED',
+                      selectedColor: '#C4B5FD',
+                      label: 'Adoração',
+                    });
+                  }
+                  if (
+                    activeEvents.some(
+                      (e) =>
+                        e.category === 'novena' ||
+                        e.category === 'festividade' ||
+                        e.category === 'oracao' ||
+                        e.category === 'outra'
+                    )
+                  ) {
+                    activitySquares.push({
+                      key: 'outras',
+                      color: '#DB2777',
+                      selectedColor: '#F9A8D4',
+                      label: 'Outras atividades',
+                    });
+                  }
 
-                    {/* Colored mini-squares indicating which activities happen on this day */}
-                    {activitySquares.length > 0 ? (
-                      <div
-                        className="flex flex-wrap items-center justify-center gap-1 pt-1"
-                        aria-hidden="true"
-                      >
-                        {activitySquares.map((sq) => (
+                  return (
+                    <button
+                      key={dateKey}
+                      type="button"
+                      onClick={() => {
+                        setSelectedDate(dateKey);
+                        if (window.innerWidth < 1024) {
+                          window.setTimeout(() => {
+                            dayDetailsRef.current?.scrollIntoView({
+                              behavior: 'smooth',
+                              block: 'start',
+                            });
+                          }, 50);
+                        }
+                      }}
+                      aria-label={`${formatFullDateBr(dateKey)}, ${dayEvents.length} atividades`}
+                      aria-pressed={isSelected}
+                      className={`min-h-[62px] sm:min-h-[70px] rounded-xl p-1.5 flex flex-col items-center justify-between border transition-colors ${
+                        isSelected
+                          ? 'bg-[#1B3B6F] text-white border-[#1B3B6F] shadow-sm'
+                          : isToday
+                            ? 'bg-[#FBF5E8] text-[#171D26] border-2 border-[#A67C2E]'
+                            : 'bg-white text-[#171D26] border-[#ECE6DA] hover:bg-[#FAF8F3] hover:border-[#1B3B6F]'
+                      }`}
+                    >
+                      <div className="flex flex-col items-center leading-none">
+                        <span className="text-base font-bold">{dayNum}</span>
+                        {isToday && (
                           <span
-                            key={sq.key}
-                            className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-[3px]"
-                            style={{
-                              backgroundColor: isSelected ? sq.selectedColor : sq.color,
-                            }}
-                            title={sq.label}
-                          />
-                        ))}
+                            className={`text-[10px] font-bold uppercase tracking-tight mt-0.5 ${
+                              isSelected ? 'text-[#FDE4A6]' : 'text-[#8C6520]'
+                            }`}
+                          >
+                            Hoje
+                          </span>
+                        )}
                       </div>
-                    ) : (
-                      <span className="h-2.5" aria-hidden="true" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
 
-            <div className="mt-3 pt-3 border-t border-[#F0EAE0] flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#3D4654]">
-              <span className="font-semibold text-[#171D26]">Quadrados das atividades:</span>
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  className="h-3.5 w-3.5 rounded-[3px]"
-                  style={{ backgroundColor: '#1D4ED8' }}
-                  aria-hidden="true"
-                />
-                Missas
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  className="h-3.5 w-3.5 rounded-[3px]"
-                  style={{ backgroundColor: '#D97706' }}
-                  aria-hidden="true"
-                />
-                Confissões
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  className="h-3.5 w-3.5 rounded-[3px]"
-                  style={{ backgroundColor: '#7C3AED' }}
-                  aria-hidden="true"
-                />
-                Adoração
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  className="h-3.5 w-3.5 rounded-[3px]"
-                  style={{ backgroundColor: '#DB2777' }}
-                  aria-hidden="true"
-                />
-                Outras atividades
-              </span>
+                      {activitySquares.length > 0 ? (
+                        <div
+                          className="flex flex-wrap items-center justify-center gap-1 pt-1"
+                          aria-hidden="true"
+                        >
+                          {activitySquares.map((sq) => (
+                            <span
+                              key={sq.key}
+                              className="h-2.5 w-2.5 rounded-[3px]"
+                              style={{
+                                backgroundColor: isSelected ? sq.selectedColor : sq.color,
+                              }}
+                              title={sq.label}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="h-2.5" aria-hidden="true" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          {/* Selected Day Details */}
+          {/* Right column (or below on mobile): Selected Day Full Details */}
           <section
             ref={dayDetailsRef}
             aria-labelledby="heading-dia-selecionado"
-            className="space-y-3 scroll-mt-24"
+            className="space-y-4 scroll-mt-24"
           >
-            <h3
-              id="heading-dia-selecionado"
-              className="font-heading text-2xl font-bold text-[#1B3B6F]"
-            >
-              {selectedDate
-                ? `Atividades de ${formatFullDateBr(selectedDate)}`
-                : 'Toque em um dia acima para ver os horários'}
-            </h3>
+            <div className="rounded-2xl border border-[#D4E0F0] bg-[#E9EFF7]/60 p-4 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  {selectedDate && todayKey && (
+                    <p className="text-sm font-bold text-[#1B3B6F]">
+                      {formatRelativeDayLabel(selectedDate, todayKey)}
+                    </p>
+                  )}
+                  <h3
+                    id="heading-dia-selecionado"
+                    className="font-heading text-2xl font-bold text-[#171D26]"
+                  >
+                    {selectedDate
+                      ? capitalize(formatFullDateBr(selectedDate))
+                      : 'Toque em um dia do calendário'}
+                  </h3>
+                  {selectedDate && (
+                    <p className="text-sm text-[#3D4654] mt-0.5">
+                      {selectedDayEvents.length === 0
+                        ? 'Nenhuma atividade encontrada para este dia.'
+                        : selectedDayEvents.length === 1
+                          ? '1 atividade programada'
+                          : `${selectedDayEvents.length} atividades programadas`}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Simple day-by-day step buttons */}
+              {selectedDate && (
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => selectDateAndSyncMonth(addDaysToDateKey(selectedDate, -1))}
+                    className="min-h-[44px] rounded-xl border border-[#C6D5EB] bg-white px-3 py-2 text-sm font-bold text-[#1B3B6F] hover:bg-[#FAF8F3] inline-flex items-center justify-center gap-1"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    <span>Dia anterior</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => selectDateAndSyncMonth(addDaysToDateKey(selectedDate, 1))}
+                    className="min-h-[44px] rounded-xl border border-[#C6D5EB] bg-white px-3 py-2 text-sm font-bold text-[#1B3B6F] hover:bg-[#FAF8F3] inline-flex items-center justify-center gap-1"
+                  >
+                    <span>Próximo dia</span>
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </div>
+
             {selectedDayEvents.length === 0 ? (
-              <div className="rounded-xl border border-[#E3DDD1] bg-white p-5 text-base text-[#4B5565]">
-                Nenhuma atividade encontrada para este dia com o filtro atual.
+              <div className="rounded-2xl border border-[#E3DDD1] bg-white p-5 text-base text-[#3D4654]">
+                Nenhuma atividade encontrada para este dia com o filtro selecionado.
               </div>
             ) : (
               <div className="space-y-3">{selectedDayEvents.map(renderEventCard)}</div>
@@ -549,8 +587,40 @@ export function CalendarPage() {
       ) : (
         /* List View */
         <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E3DDD1] bg-white p-3.5">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={goPrevMonth}
+                aria-label="Mês anterior"
+                className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E3DDD1] hover:bg-[#FAF8F3]"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <h2 className="font-heading text-2xl font-bold text-[#1B3B6F] min-w-[180px] text-center">
+                {capitalize(MONTH_NAMES_FULL[month - 1] ?? '')} de {year}
+              </h2>
+              <button
+                type="button"
+                onClick={goNextMonth}
+                aria-label="Próximo mês"
+                className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E3DDD1] hover:bg-[#FAF8F3]"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={goToday}
+              className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-[#1B3B6F] px-4 py-2 text-base font-bold text-[#1B3B6F] hover:bg-[#E9EFF7]"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Ir para hoje</span>
+            </button>
+          </div>
+
           {Array.from(byDate.entries()).length === 0 ? (
-            <div className="rounded-2xl border border-[#E3DDD1] bg-white p-6 text-base text-[#4B5565]">
+            <div className="rounded-2xl border border-[#E3DDD1] bg-white p-6 text-base text-[#3D4654]">
               Nenhuma atividade encontrada neste mês para o filtro selecionado.
             </div>
           ) : (
