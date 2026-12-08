@@ -17,7 +17,7 @@ import {
 } from './dateUtils';
 import { buildRecurringOccurrenceId } from './rules';
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 /**
  * Generates realistic, clearly demonstrative seed data relative to the current date
@@ -48,7 +48,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
     },
     {
       id: 'usr_admin',
-      name: 'Pe. José Nemésio',
+      name: 'Pe. José Raimundo',
       email: 'administracao@catedral-demo.local',
       role: 'admin',
       active: true,

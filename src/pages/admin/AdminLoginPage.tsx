@@ -12,7 +12,7 @@ export function AdminLoginPage() {
   const from = (location.state as { from?: string } | null)?.from || '/secretaria';
 
   const [authenticating, setAuthenticating] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<UserRole>('secretaria');
+  const [selectedRole, setSelectedRole] = useState<UserRole>('admin');
   const [error, setError] = useState<string | null>(null);
 
   const handlePasskeyLogin = async (role: UserRole) => {
