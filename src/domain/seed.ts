@@ -17,7 +17,7 @@ import {
 } from './dateUtils';
 import { buildRecurringOccurrenceId } from './rules';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /**
  * Generates realistic, clearly demonstrative seed data relative to the current date
@@ -32,12 +32,10 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
   const effectiveFrom = addDaysToDateKey(todayKey, -30);
 
   const todayDow = getDayOfWeekFromDateKey(todayKey);
-  const tomorrowDow = getDayOfWeekFromDateKey(tomorrowKey);
   const inThreeDaysDow = getDayOfWeekFromDateKey(inThreeDaysKey);
 
-  // Ensure recurring confessions include tomorrow's weekday and Friday/Wednesday
-  const confessionDaysSet = new Set<DayOfWeek>([3, 5, tomorrowDow]);
-  const confessionDays = Array.from(confessionDaysSet).sort((a, b) => a - b);
+  // Confissões padrão: quarta (3), quinta (4) e sexta (5)
+  const confessionDays: DayOfWeek[] = [3, 4, 5];
 
   // Ensure adoration occurs on Thursday and also within the next 3 days
   const adorationDaysSet = new Set<DayOfWeek>([4, inThreeDaysDow]);
@@ -130,7 +128,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       id: 'sched_4',
       dayOfWeek: 4,
       intervals: [
-        { start: '07:00', end: '12:30' },
+        { start: '06:30', end: '12:30' },
         { start: '14:30', end: '20:30' },
       ],
       closedAllDay: false,
@@ -139,7 +137,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       id: 'sched_5',
       dayOfWeek: 5,
       intervals: [
-        { start: '07:00', end: '12:30' },
+        { start: '06:30', end: '12:30' },
         { start: '14:30', end: '20:00' },
       ],
       closedAllDay: false,
@@ -148,7 +146,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       id: 'sched_6',
       dayOfWeek: 6,
       intervals: [
-        { start: '07:00', end: '12:00' },
+        { start: '06:30', end: '12:00' },
         { start: '16:00', end: '20:30' },
       ],
       closedAllDay: false,
@@ -156,6 +154,20 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
   ];
 
   const recurringEvents: RecurringEvent[] = [
+    {
+      id: 'rec_missa_manha',
+      title: 'Santa Missa da Manhã',
+      category: 'missa',
+      daysOfWeek: [4, 5, 6],
+      startTime: '07:00',
+      endTime: '08:00',
+      location: 'Nave Principal da Catedral',
+      defaultPriestIds: ['priest_jose'],
+      requiresConfirmation: false,
+      notes: 'Santa Missa matinal de quinta, sexta e sábado.',
+      active: true,
+      effectiveFrom,
+    },
     {
       id: 'rec_missa_noite',
       title: 'Santa Missa',
@@ -166,21 +178,49 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       location: 'Nave Principal da Catedral',
       defaultPriestIds: ['priest_antonio'],
       requiresConfirmation: false,
-      notes: 'Celebração habitual com transmissão interna de som.',
+      notes: 'Santa Missa diária às 19h.',
       active: true,
       effectiveFrom,
     },
     {
-      id: 'rec_missa_domingo_manha',
+      id: 'rec_missa_domingo_0730',
       title: 'Santa Missa Dominical',
       category: 'missa',
       daysOfWeek: [0],
-      startTime: '08:00',
-      endTime: '09:15',
+      startTime: '07:30',
+      endTime: '08:45',
       location: 'Nave Principal da Catedral',
       defaultPriestIds: ['priest_francisco'],
       requiresConfirmation: false,
+      notes: 'Primeira missa do domingo.',
+      active: true,
+      effectiveFrom,
+    },
+    {
+      id: 'rec_missa_domingo_1000',
+      title: 'Santa Missa Dominical',
+      category: 'missa',
+      daysOfWeek: [0],
+      startTime: '10:00',
+      endTime: '11:15',
+      location: 'Nave Principal da Catedral',
+      defaultPriestIds: ['priest_antonio'],
+      requiresConfirmation: false,
       notes: 'Missa solene da comunidade.',
+      active: true,
+      effectiveFrom,
+    },
+    {
+      id: 'rec_missa_domingo_1700',
+      title: 'Santa Missa Dominical',
+      category: 'missa',
+      daysOfWeek: [0],
+      startTime: '17:00',
+      endTime: '18:15',
+      location: 'Nave Principal da Catedral',
+      defaultPriestIds: ['priest_jose'],
+      requiresConfirmation: false,
+      notes: 'Missa da tarde de domingo.',
       active: true,
       effectiveFrom,
     },
@@ -194,6 +234,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       location: 'Nave Principal da Catedral',
       defaultPriestIds: ['priest_antonio'],
       requiresConfirmation: false,
+      notes: 'Missa da noite de domingo.',
       active: true,
       effectiveFrom,
     },
@@ -212,8 +253,22 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       effectiveFrom,
     },
     {
+      id: 'rec_confissoes_manha',
+      title: 'Atendimento de Confissões (Manhã)',
+      category: 'confissao',
+      daysOfWeek: confessionDays,
+      startTime: '09:00',
+      endTime: '11:00',
+      location: 'Confessionários laterais',
+      defaultPriestIds: ['priest_jose'],
+      requiresConfirmation: true,
+      notes: 'Atendimento por ordem de chegada. Sujeito à confirmação da secretaria.',
+      active: true,
+      effectiveFrom,
+    },
+    {
       id: 'rec_confissoes',
-      title: 'Atendimento de Confissões',
+      title: 'Atendimento de Confissões (Tarde)',
       category: 'confissao',
       daysOfWeek: confessionDays,
       startTime: '15:00',

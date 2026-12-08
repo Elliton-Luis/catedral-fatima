@@ -135,10 +135,10 @@ describe('MockApiService — fluxos críticos, permissões e automações', () =
 
     const cal = await api.getCalendarMonth(2026, 12);
     const pastMass = cal.occurrences.find(
-      (o) => o.date === '2026-12-08' && o.category === 'missa'
+      (o) => o.date === '2026-12-08' && o.title === 'Santa Missa'
     );
     const futureMass = cal.occurrences.find(
-      (o) => o.date === '2026-12-11' && o.category === 'missa'
+      (o) => o.date === '2026-12-11' && o.title === 'Santa Missa'
     );
 
     expect(pastMass?.startTime).toBe('19:00');
