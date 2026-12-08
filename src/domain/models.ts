@@ -198,11 +198,13 @@ export interface Settings {
   cathedralName: string;
   cityState: string;
   address: string;
+  culturalCenterAddress?: string;
   phone: string;
   whatsapp: string;
   email: string;
   secretaryHoursNote: string;
   mapsQuery: string;
+  culturalCenterMapsQuery?: string;
   demoNoticeText: string;
 }
 

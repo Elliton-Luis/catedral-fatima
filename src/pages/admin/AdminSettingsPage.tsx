@@ -138,12 +138,23 @@ export function AdminSettingsPage() {
         <h2 className="font-heading text-2xl font-bold text-[#1B3B6F]">Dados da Catedral</h2>
 
         <label className="block space-y-1">
-          <span className="text-base font-bold">Endereço</span>
+          <span className="text-base font-bold">Endereço da Catedral (Salão Paroquial)</span>
           <input
             type="text"
             disabled={!isAdmin}
             value={settings.address}
             onChange={(e) => setSettings({ ...settings, address: e.target.value })}
+            className="w-full min-h-[52px] rounded-xl border border-[#C9C0B1] px-4 text-lg disabled:bg-[#F3EFE6]"
+          />
+        </label>
+
+        <label className="block space-y-1">
+          <span className="text-base font-bold">Endereço do Lindinalva (Centro Cultural)</span>
+          <input
+            type="text"
+            disabled={!isAdmin}
+            value={settings.culturalCenterAddress ?? ''}
+            onChange={(e) => setSettings({ ...settings, culturalCenterAddress: e.target.value })}
             className="w-full min-h-[52px] rounded-xl border border-[#C9C0B1] px-4 text-lg disabled:bg-[#F3EFE6]"
           />
         </label>

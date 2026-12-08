@@ -17,7 +17,7 @@ import {
 } from './dateUtils';
 import { buildRecurringOccurrenceId } from './rules';
 
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 /**
  * Generates realistic, clearly demonstrative seed data relative to the current date
@@ -396,15 +396,17 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
   const settings: Settings = {
     cathedralName: 'Catedral Nossa Senhora de Fátima',
     cityState: 'Paulo Afonso — BA',
-    address: 'Praça da Catedral, s/n — Centro, Paulo Afonso - BA, CEP 48601-000',
-    phone: '(75) 3281-0000 (demonstrativo)',
-    whatsapp: '5575999990000',
+    address: 'Av. Getúlio Vargas, nº 614 - Centro, Paulo Afonso - BA, 48601-000',
+    culturalCenterAddress: 'Vila Poty, Paulo Afonso - BA, 48607-230',
+    phone: '(75) 3281-1300',
+    whatsapp: '557532811300',
     email: 'secretaria@catedralfatima-demo.org.br',
     secretaryHoursNote:
       'Segunda a sexta: das 8h às 12h e das 14h às 17h30 · Sábado: das 8h às 12h · Domingo: fechada (atendimento no Salão Paroquial, na Catedral).',
-    mapsQuery: 'Catedral Nossa Senhora de Fatima Paulo Afonso BA',
+    mapsQuery: 'Av. Getulio Vargas 614 Centro Paulo Afonso BA 48601-000',
+    culturalCenterMapsQuery: 'Centro de Cultura Lindinalva Cabral Vila Poty Paulo Afonso BA 48607-230',
     demoNoticeText:
-      'Ambiente demonstrativo — horários, telefones e sacerdotes exibidos são fictícios para apresentação.',
+      'Versão de demonstração — horários e avisos sujeitos a confirmação da secretaria.',
   };
 
   return {

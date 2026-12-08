@@ -37,6 +37,9 @@ export function ContactPage() {
   }
 
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.mapsQuery)}`;
+  const lindinalvaMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    settings.culturalCenterMapsQuery ?? 'Centro de Cultura Lindinalva Cabral Vila Poty Paulo Afonso BA'
+  )}`;
   const whatsappUrl = `https://wa.me/${settings.whatsapp.replace(/\D/g, '')}`;
 
   return (
@@ -51,21 +54,46 @@ export function ContactPage() {
       </div>
 
       <section className="rounded-2xl border border-[#E3DDD1] bg-white p-6 space-y-5">
-        <div className="flex items-start gap-3">
-          <MapPin className="h-6 w-6 text-[#A67C2E] shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="space-y-1">
-            <h2 className="font-heading text-xl font-bold text-[#1B3B6F]">Endereço</h2>
-            <p className="text-base text-[#1D2430]">{settings.address}</p>
-            <a
-              href={mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#1B3B6F] underline underline-offset-4"
-            >
-              <span>Abrir no mapa</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="flex items-start gap-3">
+            <MapPin className="h-6 w-6 text-[#A67C2E] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-1">
+              <h2 className="font-heading text-xl font-bold text-[#1B3B6F]">
+                Catedral e Salão Paroquial
+              </h2>
+              <p className="text-base text-[#171D26]">{settings.address}</p>
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#1B3B6F] underline underline-offset-4"
+              >
+                <span>Abrir Catedral no mapa</span>
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
           </div>
+
+          {settings.culturalCenterAddress && (
+            <div className="flex items-start gap-3">
+              <MapPin className="h-6 w-6 text-[#1B3B6F] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-1">
+                <h2 className="font-heading text-xl font-bold text-[#1B3B6F]">
+                  Lindinalva (Centro Cultural)
+                </h2>
+                <p className="text-base text-[#171D26]">{settings.culturalCenterAddress}</p>
+                <a
+                  href={lindinalvaMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#1B3B6F] underline underline-offset-4"
+                >
+                  <span>Abrir Lindinalva no mapa</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="border-t border-[#F0EAE0] pt-4 grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -73,8 +101,10 @@ export function ContactPage() {
             <Phone className="h-5 w-5 text-[#A67C2E] shrink-0 mt-1" aria-hidden="true" />
             <div>
               <h2 className="font-heading text-xl font-bold text-[#1B3B6F]">Telefone</h2>
-              <p className="text-base text-[#1D2430]">{settings.phone}</p>
-              <p className="text-sm text-[#4B5565] mt-1">{settings.secretaryHoursNote}</p>
+              <p className="text-lg font-semibold text-[#171D26]">{settings.phone}</p>
+              <p className="text-sm text-[#3D4654] mt-0.5">
+                Mesmo telefone para a Catedral e o Lindinalva (Centro Cultural).
+              </p>
             </div>
           </div>
 
@@ -115,22 +145,29 @@ export function ContactPage() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="rounded-xl border border-[#D4E0F0] bg-[#E9EFF7]/50 p-4 space-y-1.5">
-              <p className="text-lg font-bold text-[#1B3B6F]">Catedral (Centro de Cultura)</p>
+              <p className="text-lg font-bold text-[#1B3B6F]">Lindinalva (Centro Cultural)</p>
               <p className="text-base text-[#171D26]">
-                <strong>Todos os dias à noite:</strong> às 19h
+                <strong>Todos os dias à noite:</strong> Missas às 19h
               </p>
               <p className="text-base text-[#171D26]">
-                <strong>Domingos:</strong> às 7h30, 10h, 17h e 19h
+                <strong>Domingos:</strong> Missas às 7h30, 10h, 17h e 19h
               </p>
+              <p className="text-base text-[#171D26]">
+                <strong>Quarta, quinta e sexta:</strong> Confissões (9h–11h e 15h–17h)
+              </p>
+              {settings.culturalCenterAddress && (
+                <p className="text-sm text-[#3D4654] pt-1">{settings.culturalCenterAddress}</p>
+              )}
             </div>
             <div className="rounded-xl border border-[#E3DDD1] bg-[#FBF5E8] p-4 space-y-1.5">
               <p className="text-lg font-bold text-[#6E4F16]">Salão Paroquial (na Catedral)</p>
               <p className="text-base text-[#171D26]">
-                <strong>Quinta, sexta e sábado de manhã:</strong> às 7h
+                <strong>Quinta, sexta e sábado de manhã:</strong> Missas às 7h
               </p>
               <p className="text-base text-[#3D4654]">
                 Também é onde funciona a Secretaria Paroquial.
               </p>
+              <p className="text-sm text-[#3D4654] pt-1">{settings.address}</p>
             </div>
           </div>
         </div>
