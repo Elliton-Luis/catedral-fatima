@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { Calendar, Home, Megaphone, Phone, WifiOff } from 'lucide-react';
 import { useCathedral } from '../services/CathedralContext';
+import { PwaInstallBanner } from './PwaInstallBanner';
 
 const navItems = [
   { to: '/', label: 'Início', icon: Home, end: true },
@@ -18,6 +19,9 @@ export function PublicLayout() {
       <div className="bg-[#132B52] text-[#FBF5E8] text-xs sm:text-sm py-1.5 px-4 text-center">
         <span>Versão de demonstração — horários apenas para apresentação.</span>
       </div>
+
+      {/* PWA Install Banner (Android prompt / iOS tip, hidden once installed) */}
+      <PwaInstallBanner />
 
       {/* Offline warning banner */}
       {!isOnline && (

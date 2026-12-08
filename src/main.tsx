@@ -3,12 +3,24 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App';
 
-// Register lightweight service worker for static asset caching & PWA installability
+// Register Service Worker for PWA installability, offline fallback, and automatic cache refresh
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Ignore registration failure in restricted environments
-    });
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then((reg) => {
+        void reg.update();
+      })
+      .catch(() => {
+        // Ignore registration failure in restricted environments
+      });
   });
 }
 
