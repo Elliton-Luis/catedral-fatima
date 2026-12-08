@@ -17,7 +17,7 @@ import {
 } from './dateUtils';
 import { buildRecurringOccurrenceId } from './rules';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /**
  * Generates realistic, clearly demonstrative seed data relative to the current date
@@ -25,9 +25,7 @@ export const SCHEMA_VERSION = 4;
  */
 export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
   const todayKey = toBahiaDateKey(now);
-  const tomorrowKey = addDaysToDateKey(todayKey, 1);
   const dayAfterTomorrowKey = addDaysToDateKey(todayKey, 2);
-  const yesterdayKey = addDaysToDateKey(todayKey, -1);
   const effectiveFrom = addDaysToDateKey(todayKey, -30);
 
   const todayDow = getDayOfWeekFromDateKey(todayKey);
@@ -279,24 +277,9 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
     },
   ];
 
-  // Specific occurrences to showcase confirmed, cancelled, awaiting confirmation, and tomorrow's pending confession
+  // Specific occurrences to showcase confirmed and cancelled events
+  // Confissões são geradas automaticamente somente nas quartas, quintas e sextas (9h-11h e 15h-17h)
   const occurrences: EventOccurrence[] = [
-    // Tomorrow's confession explicitly awaiting confirmation (Cenário A & F)
-    {
-      id: buildRecurringOccurrenceId('rec_confissoes', tomorrowKey),
-      recurringEventId: 'rec_confissoes',
-      title: 'Atendimento de Confissões',
-      category: 'confissao',
-      date: tomorrowKey,
-      startTime: '15:00',
-      endTime: '17:00',
-      location: 'Confessionários laterais',
-      priestIds: [],
-      status: 'aguardando_confirmacao',
-      requiresConfirmation: true,
-      notes: 'Atendimento por ordem de chegada. Aguardando confirmação dos padres disponíveis.',
-      updatedAt: toBahiaIso(now),
-    },
     // Today's evening mass confirmed by secretary
     {
       id: buildRecurringOccurrenceId(
@@ -326,28 +309,13 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       date: dayAfterTomorrowKey,
       startTime: '18:00',
       endTime: '18:45',
-      location: 'Nave Principal da Catedral',
+      location: 'Catedral (Centro de Cultura)',
       priestIds: ['priest_francisco'],
       status: 'cancelada',
       requiresConfirmation: false,
       cancellationReason: 'Transferida em razão da reunião do conselho pastoral diocesano.',
       notes: 'Retorna normalmente na próxima semana.',
       updatedAt: toBahiaIso(new Date(now.getTime() - 5 * 60 * 60 * 1000)),
-    },
-    // Yesterday's unconfirmed confession (ended without confirmation)
-    {
-      id: `occ_conf_ontem_${yesterdayKey}`,
-      title: 'Atendimento de Confissões',
-      category: 'confissao',
-      date: yesterdayKey,
-      startTime: '15:00',
-      endTime: '17:00',
-      location: 'Confessionários laterais',
-      priestIds: [],
-      status: 'aguardando_confirmacao',
-      requiresConfirmation: true,
-      notes: 'Horário previsto sem confirmação registrada.',
-      updatedAt: `${yesterdayKey}T08:00:00-03:00`,
     },
   ];
 
@@ -459,7 +427,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       {
         id: 'audit_init_1',
         entityType: 'occurrence',
-        entityId: occurrences[1]!.id,
+        entityId: occurrences[0]!.id,
         summary: 'Confirmou a Santa Missa de hoje às 19h',
         previousValue: { status: 'prevista' },
         newValue: { status: 'confirmada', priestIds: ['priest_antonio'] },
