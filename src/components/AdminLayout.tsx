@@ -28,7 +28,7 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent text-[#171D26] admin-surface">
+    <div className="min-h-[100dvh] flex flex-col bg-transparent text-[#171D26] admin-surface">
       {/* Demo environment reminder */}
       <div className="bg-[#132B52] text-[#FBF5E8] text-sm py-1.5 px-4 text-center">
         <span>Modo demonstrativo da Secretaria — alterações ficam salvas neste navegador.</span>

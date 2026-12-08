@@ -85,13 +85,13 @@ export function DemoToolbar() {
   };
 
   return (
-    <div className="fixed bottom-20 right-3 z-40 md:bottom-4 md:right-4">
+    <div className="fixed bottom-[calc(74px+env(safe-area-inset-bottom,0px))] right-3 z-40 md:bottom-4 md:right-4">
       {!open ? (
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Abrir ferramentas do Modo Demonstração"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C5A059] bg-[#132B52] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#FBF5E8] shadow-md hover:bg-[#1B3B6F]"
+          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#C5A059] bg-[#132B52] px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#FBF5E8] shadow-md hover:bg-[#1B3B6F]"
         >
           <SlidersHorizontal className="h-4 w-4 text-[#C5A059]" aria-hidden="true" />
           <span>Modo Demo</span>
@@ -99,7 +99,7 @@ export function DemoToolbar() {
       ) : (
         <aside
           aria-label="Ferramentas do Modo Demonstração"
-          className="w-[min(92vw,22rem)] rounded-2xl border-2 border-[#C5A059] bg-[#132B52] p-4 text-[#FAF8F3] shadow-xl space-y-3"
+          className="w-[min(92vw,22rem)] max-h-[calc(100dvh-110px)] overflow-y-auto rounded-2xl border-2 border-[#C5A059] bg-[#132B52] p-4 text-[#FAF8F3] shadow-xl space-y-3"
         >
           <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-2">
             <div>

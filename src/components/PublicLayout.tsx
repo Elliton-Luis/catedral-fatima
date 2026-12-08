@@ -13,7 +13,7 @@ export function PublicLayout() {
   const { isOnline } = useCathedral();
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent text-[#171D26]">
+    <div className="min-h-[100dvh] flex flex-col bg-transparent text-[#171D26]">
       {/* Discreet demo environment ribbon */}
       <div className="bg-[#132B52] text-[#FBF5E8] text-xs sm:text-sm py-1.5 px-4 text-center">
         <span>Versão de demonstração — horários apenas para apresentação.</span>
@@ -103,7 +103,7 @@ export function PublicLayout() {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navegação móvel"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E3DDD1] bg-white/98 backdrop-blur pb-safe"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-[#E3DDD1] bg-white shadow-[0_-2px_10px_rgba(23,29,38,0.06)] pb-safe"
       >
         <div className="grid grid-cols-4">
           {navItems.map((item) => (
@@ -112,7 +112,7 @@ export function PublicLayout() {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 min-h-[60px] py-2 text-xs font-semibold transition-colors ${
+                `flex flex-col items-center justify-center gap-1 h-[60px] text-xs font-semibold transition-colors ${
                   isActive
                     ? 'text-[#1B3B6F] border-t-2 border-[#1B3B6F] bg-[#E9EFF7]/40'
                     : 'text-[#4B5565] hover:text-[#1B3B6F]'

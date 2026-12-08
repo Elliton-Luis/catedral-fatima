@@ -19,7 +19,7 @@ export function ToastBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 left-1/2 z-50 w-[min(94vw,32rem)] -translate-x-1/2 md:bottom-6"
+      className="fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] left-1/2 z-50 w-[min(94vw,32rem)] -translate-x-1/2 md:bottom-6"
     >
       <div
         className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 shadow-lg ${toneClasses}`}

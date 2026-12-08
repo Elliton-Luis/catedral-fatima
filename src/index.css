@@ -28,7 +28,6 @@
       radial-gradient(circle at 12% 0%, rgba(27, 59, 111, 0.09) 0%, transparent 48%),
       radial-gradient(circle at 88% 8%, rgba(197, 160, 89, 0.11) 0%, transparent 44%),
       linear-gradient(180deg, #F4EFE5 0%, #FAF7F0 52%, #F1ECE1 100%);
-    background-attachment: fixed;
     color: var(--color-ink);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -70,9 +69,9 @@
   }
 }
 
-/* Safe area padding for standalone PWA bottom nav */
+/* Safe area padding for standalone PWA bottom nav — flush on standard mobile browsers */
 .pb-safe {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* Admin typography scale: >= 18px base for elderly accessibility */
