@@ -178,10 +178,10 @@ export function HomePage() {
         </h1>
 
         {heroSubline && (
-          <p className="text-base sm:text-lg font-medium text-[#171D26]">{heroSubline}</p>
+          <p className="text-lg font-semibold text-[#171D26]">{heroSubline}</p>
         )}
 
-        <p className="text-sm text-[#3D4654]">{heroSourceLine}</p>
+        <p className="text-base text-[#3D4654]">{heroSourceLine}</p>
       </section>
 
       {/* Próximas 3 informações essenciais — lista limpa com divisórias */}
@@ -192,39 +192,39 @@ export function HomePage() {
         {/* 1. Santa Missa */}
         <Link
           to="/calendario?filtro=missa"
-          className="flex items-center gap-4 px-5 py-4 hover:bg-[#FAF8F3] transition-colors min-h-[76px]"
+          className="flex items-center gap-4 px-5 py-4.5 hover:bg-[#FAF8F3] transition-colors min-h-[82px]"
         >
           <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E9EFF7] text-[#1B3B6F]">
             <Church className="h-6 w-6" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-base font-bold text-[#171D26]">Santa Missa</p>
-            <p className="text-sm sm:text-base text-[#3D4654]">
+            <p className="text-lg font-bold text-[#171D26]">Santa Missa</p>
+            <p className="text-base text-[#3D4654]">
               {data.nextMass
                 ? `${formatRelativeDayLabel(data.nextMass.date, todayKey)}, às ${formatTimeBr(data.nextMass.startTime)}`
-                : 'Consulte o calendário'}
+                : 'Toque para ver os horários'}
             </p>
           </div>
-          <ChevronRight className="h-5 w-5 shrink-0 text-[#8A94A3]" aria-hidden="true" />
+          <ChevronRight className="h-5 w-5 shrink-0 text-[#6B7280]" aria-hidden="true" />
         </Link>
 
         {/* 2. Confissões */}
         <Link
           to="/calendario?filtro=confissao"
-          className="flex items-center gap-4 px-5 py-4 hover:bg-[#FAF8F3] transition-colors min-h-[76px]"
+          className="flex items-center gap-4 px-5 py-4.5 hover:bg-[#FAF8F3] transition-colors min-h-[82px]"
         >
           <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FBF5E8] text-[#A67C2E]">
             <CalendarCheck className="h-6 w-6" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-base font-bold text-[#171D26]">Confissões</p>
+              <p className="text-lg font-bold text-[#171D26]">Confissões</p>
               {data.nextConfession && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                     data.nextConfession.effectiveStatus === 'confirmada'
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                      : 'bg-amber-50 text-amber-900 border border-amber-300'
+                      ? 'bg-emerald-50 text-emerald-900 border border-emerald-300'
+                      : 'bg-amber-50 text-amber-950 border border-amber-400'
                   }`}
                 >
                   {data.nextConfession.effectiveStatus === 'confirmada'
@@ -233,39 +233,39 @@ export function HomePage() {
                 </span>
               )}
             </div>
-            <p className="text-sm sm:text-base text-[#3D4654]">
+            <p className="text-base text-[#3D4654]">
               {data.nextConfession
                 ? `${formatRelativeDayLabel(data.nextConfession.date, todayKey)}, às ${formatTimeBr(data.nextConfession.startTime)}`
-                : 'Consulte o calendário'}
+                : 'Toque para ver os horários'}
             </p>
             {data.nextConfession?.effectiveStatus === 'confirmada' && confessionPriests && (
-              <p className="text-xs sm:text-sm font-medium text-[#1B3B6F] mt-0.5">
-                {confessionPriests}
+              <p className="text-sm font-semibold text-[#1B3B6F] mt-0.5">
+                Com {confessionPriests}
               </p>
             )}
           </div>
-          <ChevronRight className="h-5 w-5 shrink-0 text-[#8A94A3]" aria-hidden="true" />
+          <ChevronRight className="h-5 w-5 shrink-0 text-[#6B7280]" aria-hidden="true" />
         </Link>
 
         {/* 3. Próxima atividade (Oração do meio-dia / Adoração) */}
         <Link
           to="/calendario"
-          className="flex items-center gap-4 px-5 py-4 hover:bg-[#FAF8F3] transition-colors min-h-[76px]"
+          className="flex items-center gap-4 px-5 py-4.5 hover:bg-[#FAF8F3] transition-colors min-h-[82px]"
         >
           <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F3EFE6] text-[#1B3B6F]">
             <Sun className="h-6 w-6" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-base font-bold text-[#171D26]">
+            <p className="text-lg font-bold text-[#171D26]">
               {data.nextActivity ? data.nextActivity.title : 'Oração do meio-dia'}
             </p>
-            <p className="text-sm sm:text-base text-[#3D4654]">
+            <p className="text-base text-[#3D4654]">
               {data.nextActivity
                 ? `${formatRelativeDayLabel(data.nextActivity.date, todayKey)}, às ${formatTimeBr(data.nextActivity.startTime)}`
-                : 'Consulte o calendário'}
+                : 'Toque para ver os horários'}
             </p>
           </div>
-          <ChevronRight className="h-5 w-5 shrink-0 text-[#8A94A3]" aria-hidden="true" />
+          <ChevronRight className="h-5 w-5 shrink-0 text-[#6B7280]" aria-hidden="true" />
         </Link>
       </section>
 
@@ -273,34 +273,34 @@ export function HomePage() {
       <section aria-label="Atalhos rápidos" className="grid grid-cols-2 gap-3">
         <Link
           to="/calendario"
-          className="min-h-[92px] rounded-2xl border border-[#E3DDD1] bg-white p-4 flex flex-col items-center justify-center gap-2 text-center hover:border-[#1B3B6F] hover:bg-[#FAF8F3] transition-colors"
+          className="min-h-[96px] rounded-2xl border border-[#E3DDD1] bg-white p-4 flex flex-col items-center justify-center gap-2 text-center hover:border-[#1B3B6F] hover:bg-[#FAF8F3] transition-colors"
         >
-          <Calendar className="h-6 w-6 text-[#1B3B6F]" aria-hidden="true" />
-          <span className="text-base font-semibold text-[#171D26]">Calendário</span>
+          <Calendar className="h-7 w-7 text-[#1B3B6F]" aria-hidden="true" />
+          <span className="text-lg font-bold text-[#171D26]">Calendário</span>
         </Link>
 
         <Link
           to="/avisos"
-          className="min-h-[92px] rounded-2xl border border-[#E3DDD1] bg-white p-4 flex flex-col items-center justify-center gap-2 text-center hover:border-[#1B3B6F] hover:bg-[#FAF8F3] transition-colors"
+          className="min-h-[96px] rounded-2xl border border-[#E3DDD1] bg-white p-4 flex flex-col items-center justify-center gap-2 text-center hover:border-[#1B3B6F] hover:bg-[#FAF8F3] transition-colors"
         >
-          <Megaphone className="h-6 w-6 text-[#1B3B6F]" aria-hidden="true" />
-          <span className="text-base font-semibold text-[#171D26]">Avisos</span>
+          <Megaphone className="h-7 w-7 text-[#1B3B6F]" aria-hidden="true" />
+          <span className="text-lg font-bold text-[#171D26]">Avisos</span>
         </Link>
 
         <Link
           to="/contato#horarios"
-          className="min-h-[92px] rounded-2xl border border-[#E3DDD1] bg-white p-4 flex flex-col items-center justify-center gap-2 text-center hover:border-[#1B3B6F] hover:bg-[#FAF8F3] transition-colors"
+          className="min-h-[96px] rounded-2xl border border-[#E3DDD1] bg-white p-4 flex flex-col items-center justify-center gap-2 text-center hover:border-[#1B3B6F] hover:bg-[#FAF8F3] transition-colors"
         >
-          <Clock className="h-6 w-6 text-[#1B3B6F]" aria-hidden="true" />
-          <span className="text-base font-semibold text-[#171D26]">Horários</span>
+          <Clock className="h-7 w-7 text-[#1B3B6F]" aria-hidden="true" />
+          <span className="text-lg font-bold text-[#171D26]">Horários</span>
         </Link>
 
         <Link
           to="/contato"
-          className="min-h-[92px] rounded-2xl border border-[#E3DDD1] bg-white p-4 flex flex-col items-center justify-center gap-2 text-center hover:border-[#1B3B6F] hover:bg-[#FAF8F3] transition-colors"
+          className="min-h-[96px] rounded-2xl border border-[#E3DDD1] bg-white p-4 flex flex-col items-center justify-center gap-2 text-center hover:border-[#1B3B6F] hover:bg-[#FAF8F3] transition-colors"
         >
-          <Phone className="h-6 w-6 text-[#1B3B6F]" aria-hidden="true" />
-          <span className="text-base font-semibold text-[#171D26]">Contato</span>
+          <Phone className="h-7 w-7 text-[#1B3B6F]" aria-hidden="true" />
+          <span className="text-lg font-bold text-[#171D26]">Contato</span>
         </Link>
       </section>
     </div>

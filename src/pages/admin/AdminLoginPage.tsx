@@ -61,11 +61,11 @@ export function AdminLoginPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#D4B475] bg-[#FBF5E8] p-4 text-sm text-[#6E4F16]">
-            <p className="font-semibold">Acesso demonstrativo</p>
+          <div className="rounded-2xl border border-[#D4B475] bg-[#FBF5E8] p-4 text-base text-[#6E4F16]">
+            <p className="font-bold">Acesso de demonstração</p>
             <p className="mt-1">
-              Simula a entrada com impressão digital, rosto ou PIN do aparelho. Nenhum dado
-              biométrico real é coletado ou armazenado neste MVP.
+              Toque no botão azul abaixo para entrar na secretaria. Nesta demonstração, nenhuma
+              digital ou senha real é pedida.
             </p>
           </div>
 

@@ -238,8 +238,8 @@ export function CalendarPage() {
           <h1 className="font-heading text-3xl sm:text-4xl font-bold text-[#1B3B6F]">
             Calendário Paroquial
           </h1>
-          <p className="text-base text-[#4B5565]">
-            Missas, confissões, adorações e celebrações da Catedral.
+          <p className="text-base text-[#3D4654]">
+            Toque em um dia para ver os horários de missas, confissões e orações.
           </p>
         </div>
 
@@ -248,24 +248,24 @@ export function CalendarPage() {
           <button
             type="button"
             onClick={() => setViewMode('mes')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold ${
-              viewMode === 'mes' ? 'bg-[#1B3B6F] text-white' : 'text-[#4B5565] hover:text-[#1B3B6F]'
+            className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-lg px-4 py-2 text-base font-semibold ${
+              viewMode === 'mes' ? 'bg-[#1B3B6F] text-white' : 'text-[#3D4654] hover:text-[#1B3B6F]'
             }`}
           >
             <CalendarIcon className="h-4 w-4" aria-hidden="true" />
-            <span>Mês</span>
+            <span>Ver por mês</span>
           </button>
           <button
             type="button"
             onClick={() => setViewMode('lista')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold ${
+            className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-lg px-4 py-2 text-base font-semibold ${
               viewMode === 'lista'
                 ? 'bg-[#1B3B6F] text-white'
-                : 'text-[#4B5565] hover:text-[#1B3B6F]'
+                : 'text-[#3D4654] hover:text-[#1B3B6F]'
             }`}
           >
             <List className="h-4 w-4" aria-hidden="true" />
-            <span>Lista</span>
+            <span>Ver em lista</span>
           </button>
         </div>
       </div>
@@ -430,7 +430,8 @@ export function CalendarPage() {
               })}
             </div>
 
-            <div className="mt-3 pt-3 border-t border-[#F0EAE0] flex flex-wrap gap-4 text-xs text-[#3D4654]">
+            <div className="mt-3 pt-3 border-t border-[#F0EAE0] flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#3D4654]">
+              <span className="font-semibold text-[#171D26]">Cores dos dias:</span>
               <span className="inline-flex items-center gap-1.5">
                 <span
                   className="h-3.5 w-3.5 rounded-sm border border-[#7CA2D6]"

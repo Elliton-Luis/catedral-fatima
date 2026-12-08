@@ -120,7 +120,7 @@ export function AnnouncementsPage() {
                   <h2 className="font-heading text-2xl font-bold text-[#1D2430]">{ann.title}</h2>
                 )}
 
-                <p className="text-base leading-relaxed text-[#1D2430] whitespace-pre-line">
+                <p className="text-lg leading-relaxed text-[#171D26] whitespace-pre-line">
                   {ann.content}
                 </p>
 
@@ -142,10 +142,10 @@ export function AnnouncementsPage() {
                   <button
                     type="button"
                     onClick={() => void copyLink(ann)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E3DDD1] bg-white px-3.5 py-2 text-sm font-medium text-[#4B5565] hover:bg-[#FAF8F3]"
+                    className="inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border border-[#E3DDD1] bg-white px-3.5 py-2 text-base font-medium text-[#3D4654] hover:bg-[#FAF8F3]"
                   >
                     <Copy className="h-4 w-4" aria-hidden="true" />
-                    <span>Copiar endereço</span>
+                    <span>Copiar link do aviso</span>
                   </button>
                 </div>
               </article>

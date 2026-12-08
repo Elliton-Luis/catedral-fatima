@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import type { OpeningSchedule, Settings } from '../../domain/models';
 import { capitalize, DAY_NAMES_FULL, formatTimeBr } from '../../domain/dateUtils';
@@ -8,6 +8,7 @@ import { useCathedral } from '../../services/CathedralContext';
 
 export function ContactPage() {
   const { revision } = useCathedral();
+  const location = useLocation();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [schedules, setSchedules] = useState<OpeningSchedule[]>([]);
 
@@ -23,6 +24,13 @@ export function ContactPage() {
       active = false;
     };
   }, [revision]);
+
+  useEffect(() => {
+    if (settings && location.hash === '#horarios') {
+      const el = document.getElementById('horarios');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [settings, location.hash]);
 
   if (!settings) {
     return <div className="h-64 rounded-2xl bg-[#F3EFE6] animate-pulse" />;
@@ -84,10 +92,17 @@ export function ContactPage() {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#1B3B6F] px-5 py-3 text-base font-semibold text-white hover:bg-[#132B52]"
+            className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-[#1B3B6F] px-5 py-3 text-lg font-bold text-white hover:bg-[#132B52]"
           >
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
-            <span>Falar com a secretaria no WhatsApp</span>
+            <span>Mandar mensagem no WhatsApp</span>
+          </a>
+          <a
+            href={`tel:${settings.phone.replace(/\D/g, '')}`}
+            className="inline-flex min-h-[52px] items-center gap-2 rounded-xl border-2 border-[#1B3B6F] bg-white px-5 py-3 text-lg font-bold text-[#1B3B6F] hover:bg-[#E9EFF7]"
+          >
+            <Phone className="h-5 w-5" aria-hidden="true" />
+            <span>Ligar para a secretaria</span>
           </a>
         </div>
       </section>

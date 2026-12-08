@@ -16,9 +16,7 @@ export function PublicLayout() {
     <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#1D2430]">
       {/* Discreet demo environment ribbon */}
       <div className="bg-[#132B52] text-[#FBF5E8] text-xs sm:text-sm py-1.5 px-4 text-center">
-        <span>
-          Ambiente demonstrativo — horários e informações fictícias para apresentação à Catedral.
-        </span>
+        <span>Versão de demonstração — horários apenas para apresentação.</span>
       </div>
 
       {/* Offline warning banner */}
@@ -89,7 +87,7 @@ export function PublicLayout() {
             <p className="font-heading text-lg font-semibold text-[#1B3B6F]">
               Catedral Nossa Senhora de Fátima
             </p>
-            <p>Paulo Afonso — Bahia · Fuso horário de Brasília (America/Bahia)</p>
+            <p>Paulo Afonso — Bahia</p>
           </div>
           <div className="flex items-center gap-4">
             <Link
