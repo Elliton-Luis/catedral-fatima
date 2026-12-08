@@ -347,11 +347,30 @@ export function CalendarPage() {
                 const dayEvents = byDate.get(dateKey) ?? [];
                 const isSelected = selectedDate === dateKey;
                 const isToday = todayKey === dateKey;
-                const hasConfirmed = dayEvents.some((e) => e.effectiveStatus === 'confirmada');
-                const hasPending = dayEvents.some(
-                  (e) => e.effectiveStatus === 'aguardando_confirmacao'
-                );
-                const hasCancelled = dayEvents.some((e) => e.effectiveStatus === 'cancelada');
+
+                const statusColors: { key: string; bg: string; label: string }[] = [];
+                if (dayEvents.some((e) => e.effectiveStatus === 'confirmada')) {
+                  statusColors.push({ key: 'confirmada', bg: '#C6ECD7', label: 'Confirmada' });
+                }
+                if (dayEvents.some((e) => e.effectiveStatus === 'aguardando_confirmacao')) {
+                  statusColors.push({
+                    key: 'aguardando',
+                    bg: '#FDE4A6',
+                    label: 'Aguardando confirmação',
+                  });
+                }
+                if (dayEvents.some((e) => e.effectiveStatus === 'prevista')) {
+                  statusColors.push({ key: 'prevista', bg: '#D2E2F7', label: 'Prevista' });
+                }
+                if (dayEvents.some((e) => e.effectiveStatus === 'cancelada')) {
+                  statusColors.push({ key: 'cancelada', bg: '#F9CFD6', label: 'Cancelada' });
+                }
+                if (
+                  statusColors.length === 0 &&
+                  dayEvents.some((e) => e.effectiveStatus === 'encerrada')
+                ) {
+                  statusColors.push({ key: 'encerrada', bg: '#E7E3DC', label: 'Encerrada' });
+                }
 
                 return (
                   <button
@@ -360,71 +379,80 @@ export function CalendarPage() {
                     onClick={() => setSelectedDate(dateKey)}
                     aria-label={`${formatFullDateBr(dateKey)}, ${dayEvents.length} atividades`}
                     aria-pressed={isSelected}
-                    className={`min-h-[56px] sm:min-h-[68px] rounded-xl p-1.5 flex flex-col items-center justify-between border transition-colors ${
+                    className={`relative overflow-hidden min-h-[56px] sm:min-h-[68px] rounded-xl flex items-center justify-center border transition-all ${
                       isSelected
-                        ? 'bg-[#1B3B6F] text-white border-[#1B3B6F]'
+                        ? 'border-[#1B3B6F] ring-2 ring-[#1B3B6F] ring-offset-1'
                         : isToday
-                          ? 'bg-[#FBF5E8] text-[#1D2430] border-[#C5A059] font-bold'
-                          : 'bg-white text-[#1D2430] border-transparent hover:bg-[#FAF8F3] hover:border-[#E3DDD1]'
+                          ? 'border-2 border-[#A67C2E]'
+                          : statusColors.length > 0
+                            ? 'border-[#DCD5C8] hover:border-[#1B3B6F]'
+                            : 'bg-white border-transparent hover:bg-[#FAF8F3] hover:border-[#E3DDD1]'
                     }`}
                   >
-                    <span className="text-sm sm:text-base font-semibold">{dayNum}</span>
-                    {dayEvents.length > 0 && (
-                      <div className="flex items-center gap-1" aria-hidden="true">
-                        {hasConfirmed && (
+                    {/* Full-square color fill, split equally when multiple statuses exist */}
+                    {statusColors.length > 0 && (
+                      <div className="absolute inset-0 flex" aria-hidden="true">
+                        {statusColors.map((seg) => (
                           <span
-                            className={`h-2 w-2 rounded-full ${
-                              isSelected ? 'bg-emerald-300' : 'bg-emerald-600'
-                            }`}
-                            title="Confirmada"
+                            key={seg.key}
+                            className="flex-1 h-full"
+                            style={{ backgroundColor: seg.bg }}
+                            title={seg.label}
                           />
-                        )}
-                        {hasPending && (
-                          <span
-                            className={`h-2 w-2 rounded-full ${
-                              isSelected ? 'bg-amber-300' : 'bg-amber-600'
-                            }`}
-                            title="Aguardando confirmação"
-                          />
-                        )}
-                        {hasCancelled && (
-                          <span
-                            className={`h-2 w-2 rounded-full ${
-                              isSelected ? 'bg-rose-300' : 'bg-rose-600'
-                            }`}
-                            title="Cancelada"
-                          />
-                        )}
-                        {!hasConfirmed && !hasPending && !hasCancelled && (
-                          <span
-                            className={`h-2 w-2 rounded-full ${
-                              isSelected ? 'bg-blue-200' : 'bg-[#1B3B6F]'
-                            }`}
-                            title="Prevista"
-                          />
-                        )}
+                        ))}
                       </div>
                     )}
+
+                    {/* Day number kept crisp and legible over single or split backgrounds */}
+                    <span
+                      className={`relative z-10 inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full text-sm sm:text-base font-bold ${
+                        isSelected
+                          ? 'bg-[#1B3B6F] text-white shadow-xs'
+                          : isToday
+                            ? 'bg-white/90 text-[#1B3B6F] ring-1 ring-[#A67C2E]'
+                            : statusColors.length > 1
+                              ? 'bg-white/75 text-[#171D26]'
+                              : 'text-[#171D26]'
+                      }`}
+                    >
+                      {dayNum}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="mt-3 pt-3 border-t border-[#F0EAE0] flex flex-wrap gap-4 text-xs text-[#4B5565]">
+            <div className="mt-3 pt-3 border-t border-[#F0EAE0] flex flex-wrap gap-4 text-xs text-[#3D4654]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" aria-hidden="true" />
+                <span
+                  className="h-3.5 w-3.5 rounded-sm border border-emerald-400"
+                  style={{ backgroundColor: '#C6ECD7' }}
+                  aria-hidden="true"
+                />
                 Confirmada
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-600" aria-hidden="true" />
+                <span
+                  className="h-3.5 w-3.5 rounded-sm border border-amber-400"
+                  style={{ backgroundColor: '#FDE4A6' }}
+                  aria-hidden="true"
+                />
                 Aguardando confirmação
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#1B3B6F]" aria-hidden="true" />
+                <span
+                  className="h-3.5 w-3.5 rounded-sm border border-[#9BB6DD]"
+                  style={{ backgroundColor: '#D2E2F7' }}
+                  aria-hidden="true"
+                />
                 Prevista
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-600" aria-hidden="true" />
+                <span
+                  className="h-3.5 w-3.5 rounded-sm border border-rose-400"
+                  style={{ backgroundColor: '#F9CFD6' }}
+                  aria-hidden="true"
+                />
                 Cancelada
               </span>
             </div>
