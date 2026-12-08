@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #FAF8F3;
+  --color-ivory-surface: #FFFFFF;
+  --color-ivory-subtle: #F3EFE6;
+  --color-marian: #1B3B6F;
+  --color-marian-dark: #132B52;
+  --color-marian-soft: #E9EFF7;
+  --color-gold: #A67C2E;
+  --color-gold-light: #C5A059;
+  --color-gold-soft: #FBF5E8;
+  --color-ink: #1D2430;
+  --color-ink-muted: #4B5565;
+  --color-border-soft: #E3DDD1;
+
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-heading {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+
+  button, a, input, select, textarea {
+    font-family: inherit;
+  }
+
+  *:focus-visible {
+    outline: 3px solid #1B3B6F;
+    outline-offset: 2px;
+  }
+}
+
+/* Reduced motion compliance (WCAG 2.2 AA) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Safe area padding for standalone PWA bottom nav */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Admin typography scale: >= 18px base for elderly accessibility */
+.admin-surface {
+  font-size: 1.125rem;
+  line-height: 1.55;
+}

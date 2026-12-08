@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Catedral Nossa Senhora de Fátima">
+  <rect width="512" height="512" fill="#1B3B6F" />
+  <g fill="#FAF8F3">
+    <rect x="244" y="106" width="24" height="112" rx="4" fill="#C5A059" />
+    <rect x="208" y="138" width="96" height="22" rx="4" fill="#C5A059" />
+    <path d="M174 388V274c0-45.3 36.7-82 82-82s82 36.7 82 82v114h-28V274c0-29.8-24.2-54-54-54s-54 24.2-54 54v114h-28z" />
+    <rect x="148" y="380" width="216" height="22" rx="6" />
+    <circle cx="256" cy="280" r="16" fill="#C5A059" />
+  </g>
+</svg>

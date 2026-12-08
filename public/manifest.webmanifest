@@ -1,0 +1,26 @@
+{
+  "name": "Catedral Nossa Senhora de Fátima",
+  "short_name": "Catedral Fátima",
+  "description": "Central de informações da Catedral Nossa Senhora de Fátima em Paulo Afonso: funcionamento, missas, confissões e avisos.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF8F3",
+  "theme_color": "#1B3B6F",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
