@@ -17,7 +17,7 @@ import {
 } from './dateUtils';
 import { buildRecurringOccurrenceId } from './rules';
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 /**
  * Generates realistic, clearly demonstrative seed data relative to the current date
@@ -58,6 +58,13 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
   ];
 
   const priests: Priest[] = [
+    {
+      id: 'priest_nemesio',
+      title: 'Pe.',
+      name: 'José Nemésio',
+      initials: 'JN',
+      active: true,
+    },
     {
       id: 'priest_antonio',
       title: 'Pe.',
@@ -240,10 +247,10 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       daysOfWeek: confessionDays,
       startTime: '09:00',
       endTime: '11:00',
-      location: 'Confessionários laterais',
-      defaultPriestIds: [],
+      location: 'Lindinalva (Centro Cultural)',
+      defaultPriestIds: ['priest_nemesio'],
       requiresConfirmation: true,
-      notes: 'Atendimento por ordem de chegada. Sujeito à confirmação da secretaria.',
+      notes: 'Atendimento por ordem de chegada no Lindinalva (Centro Cultural). Sujeito à confirmação da secretaria.',
       active: true,
       effectiveFrom,
     },
@@ -254,10 +261,10 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       daysOfWeek: confessionDays,
       startTime: '15:00',
       endTime: '17:00',
-      location: 'Confessionários laterais',
-      defaultPriestIds: [],
+      location: 'Lindinalva (Centro Cultural)',
+      defaultPriestIds: ['priest_nemesio'],
       requiresConfirmation: true,
-      notes: 'Atendimento por ordem de chegada. Sujeito à confirmação da secretaria.',
+      notes: 'Atendimento por ordem de chegada no Lindinalva (Centro Cultural). Sujeito à confirmação da secretaria.',
       active: true,
       effectiveFrom,
     },

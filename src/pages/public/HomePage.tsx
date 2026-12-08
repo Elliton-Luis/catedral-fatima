@@ -241,9 +241,10 @@ export function HomePage() {
                 ? `${formatRelativeDayLabel(data.nextConfession.date, todayKey)}, às ${formatTimeBr(data.nextConfession.startTime)}`
                 : 'Toque para ver os horários'}
             </p>
-            {data.nextConfession?.effectiveStatus === 'confirmada' && confessionPriests && (
-              <p className="text-sm font-semibold text-[#1B3B6F] mt-0.5">
-                Com {confessionPriests}
+            {data.nextConfession && (
+              <p className="text-sm font-medium text-[#1B3B6F] mt-0.5">
+                {data.nextConfession.location}
+                {confessionPriests ? ` · ${confessionPriests}` : ''}
               </p>
             )}
           </div>
