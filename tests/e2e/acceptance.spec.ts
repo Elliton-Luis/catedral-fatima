@@ -14,12 +14,13 @@ test.describe('Critérios de Aceitação — Catedral Nossa Senhora de Fátima',
     await expect(page.getByText('Confissões')).toBeVisible();
     await expect(page.getByText('Aguardando confirmação').first()).toBeVisible();
 
-    // Cenário A: entrar na secretaria, confirmar confissão de amanhã com sacerdote
+    // Cenário A: entrar na secretaria, confirmar confissão de amanhã diretamente
     await page.getByRole('link', { name: 'Acesso da Secretaria' }).click();
     await page.getByRole('button', { name: 'Entrar com segurança' }).click();
-    await expect(page.getByText('O que precisa ser confirmado?')).toBeVisible();
+    await expect(page.getByText('Confirmações de hoje e amanhã')).toBeVisible();
 
-    await page.getByRole('link', { name: 'Responder agora' }).first().click();
+    // Testa o fluxo completo via botão "Outra" para escolher sacerdote específico
+    await page.getByRole('button', { name: 'Outra' }).first().click();
     await expect(page.getByRole('heading', { name: 'Haverá confissões?' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Sim, haverá' }).click();
@@ -39,10 +40,9 @@ test.describe('Critérios de Aceitação — Catedral Nossa Senhora de Fátima',
     await page.goto('/secretaria/entrar');
     await page.getByRole('button', { name: 'Entrar como Secretaria' }).click();
 
-    await page.getByRole('link', { name: /A Catedral está aberta\?/ }).click();
-    await page.getByRole('button', { name: /A Catedral está fechada/ }).click();
+    await page.getByRole('button', { name: 'Está fechada' }).click();
     await page.getByRole('button', { name: 'Até amanhã' }).click();
-    await page.getByPlaceholder(/Limpeza interna/).fill('Manutenção do telhado');
+    await page.getByPlaceholder(/Motivo/).fill('Manutenção do telhado');
     await page.getByRole('button', { name: 'Publicar fechamento' }).click();
     await expect(page.getByText('Fechamento publicado com sucesso.')).toBeVisible();
 
@@ -64,7 +64,7 @@ test.describe('Critérios de Aceitação — Catedral Nossa Senhora de Fátima',
     await page.goto('/secretaria/entrar');
     await page.getByRole('button', { name: 'Entrar como Secretaria' }).click();
 
-    await page.getByRole('link', { name: /Ver calendário da secretaria/ }).click();
+    await page.getByRole('link', { name: /Calendário/ }).first().click();
     await page.getByRole('button', { name: 'Cancelar' }).first().click();
     await page.getByRole('button', { name: 'Confirmar cancelamento deste dia' }).click();
 
