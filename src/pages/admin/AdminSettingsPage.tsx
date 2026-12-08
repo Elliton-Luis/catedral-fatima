@@ -138,7 +138,7 @@ export function AdminSettingsPage() {
         <h2 className="font-heading text-2xl font-bold text-[#1B3B6F]">Dados da Catedral</h2>
 
         <label className="block space-y-1">
-          <span className="text-base font-bold">Endereço da Catedral (Salão Paroquial)</span>
+          <span className="text-base font-bold">Endereço — Catedral (somente o Salão Paroquial)</span>
           <input
             type="text"
             disabled={!isAdmin}
@@ -149,7 +149,7 @@ export function AdminSettingsPage() {
         </label>
 
         <label className="block space-y-1">
-          <span className="text-base font-bold">Endereço do Lindinalva (Centro Cultural)</span>
+          <span className="text-base font-bold">Endereço — Centro Cultural Lindinalva Cabral</span>
           <input
             type="text"
             disabled={!isAdmin}

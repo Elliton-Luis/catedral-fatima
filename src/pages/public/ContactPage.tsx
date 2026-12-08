@@ -59,7 +59,7 @@ export function ContactPage() {
             <MapPin className="h-6 w-6 text-[#A67C2E] shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
               <h2 className="font-heading text-xl font-bold text-[#1B3B6F]">
-                Catedral e Salão Paroquial
+                Catedral (somente o Salão Paroquial)
               </h2>
               <p className="text-base text-[#171D26]">{settings.address}</p>
               <a
@@ -79,7 +79,7 @@ export function ContactPage() {
               <MapPin className="h-6 w-6 text-[#1B3B6F] shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-1">
                 <h2 className="font-heading text-xl font-bold text-[#1B3B6F]">
-                  Lindinalva (Centro Cultural)
+                  Centro Cultural Lindinalva Cabral
                 </h2>
                 <p className="text-base text-[#171D26]">{settings.culturalCenterAddress}</p>
                 <a
@@ -103,7 +103,7 @@ export function ContactPage() {
               <h2 className="font-heading text-xl font-bold text-[#1B3B6F]">Telefone</h2>
               <p className="text-lg font-semibold text-[#171D26]">{settings.phone}</p>
               <p className="text-sm text-[#3D4654] mt-0.5">
-                Mesmo telefone para a Catedral e o Lindinalva (Centro Cultural).
+                Mesmo telefone para a Catedral e o Centro Cultural Lindinalva Cabral.
               </p>
             </div>
           </div>
@@ -145,7 +145,7 @@ export function ContactPage() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="rounded-xl border border-[#D4E0F0] bg-[#E9EFF7]/50 p-4 space-y-1.5">
-              <p className="text-lg font-bold text-[#1B3B6F]">Lindinalva (Centro Cultural)</p>
+              <p className="text-lg font-bold text-[#1B3B6F]">Centro Cultural Lindinalva Cabral</p>
               <p className="text-base text-[#171D26]">
                 <strong>Todos os dias à noite:</strong> Missas às 19h
               </p>
@@ -160,7 +160,9 @@ export function ContactPage() {
               )}
             </div>
             <div className="rounded-xl border border-[#E3DDD1] bg-[#FBF5E8] p-4 space-y-1.5">
-              <p className="text-lg font-bold text-[#6E4F16]">Salão Paroquial (na Catedral)</p>
+              <p className="text-lg font-bold text-[#6E4F16]">
+                Catedral (somente o Salão Paroquial)
+              </p>
               <p className="text-base text-[#171D26]">
                 <strong>Quinta, sexta e sábado de manhã:</strong> Missas às 7h
               </p>
