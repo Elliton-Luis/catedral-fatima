@@ -13,7 +13,7 @@ export function PublicLayout() {
   const { isOnline } = useCathedral();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#1D2430]">
+    <div className="min-h-screen flex flex-col bg-transparent text-[#171D26]">
       {/* Discreet demo environment ribbon */}
       <div className="bg-[#132B52] text-[#FBF5E8] text-xs sm:text-sm py-1.5 px-4 text-center">
         <span>Versão de demonstração — horários apenas para apresentação.</span>
@@ -34,7 +34,7 @@ export function PublicLayout() {
       )}
 
       {/* Desktop & Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E3DDD1] bg-[#FAF8F3]/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-[#D6DFEC] bg-[#EEF3FA]/92 backdrop-blur">
         <div className="mx-auto max-w-4xl px-4 py-3.5 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3 min-h-[48px]">
             <img

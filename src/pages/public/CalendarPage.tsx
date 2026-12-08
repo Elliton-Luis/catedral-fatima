@@ -187,12 +187,25 @@ export function CalendarPage() {
     return names.length > 0 ? names.join(', ') : null;
   };
 
+  const getCategoryCardStyle = (cat: EventCategory) => {
+    if (cat === 'missa' || cat === 'missa_extraordinaria') {
+      return 'border-[#C9DAF2] border-l-4 border-l-[#1D4ED8] bg-[#F7FAFF]';
+    }
+    if (cat === 'confissao') {
+      return 'border-[#F3D79B] border-l-4 border-l-[#D97706] bg-[#FFFBF0]';
+    }
+    if (cat === 'adoracao') {
+      return 'border-[#DCCDF5] border-l-4 border-l-[#7C3AED] bg-[#FAF7FF]';
+    }
+    return 'border-[#F2CADB] border-l-4 border-l-[#DB2777] bg-[#FFF7FA]';
+  };
+
   const renderEventCard = (occ: ComputedOccurrence) => {
     const priestText = renderPriestNames(occ);
     return (
       <article
         key={occ.id}
-        className="rounded-2xl border border-[#E3DDD1] bg-white p-5 space-y-3"
+        className={`rounded-2xl border p-5 space-y-3 shadow-2xs ${getCategoryCardStyle(occ.category)}`}
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="space-y-1">
