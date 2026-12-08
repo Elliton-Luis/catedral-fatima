@@ -23,14 +23,14 @@ test.describe('Critérios de Aceitação — Catedral Nossa Senhora de Fátima',
     await expect(page.getByRole('heading', { name: 'Haverá confissões?' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Sim, haverá' }).click();
-    await page.getByRole('button', { name: /Pe\. José Roberto Lima/ }).click();
+    await page.getByRole('button', { name: /Pe\. José Raimundo/ }).click();
     await page.getByRole('button', { name: 'Publicar confirmação' }).click();
 
     await expect(page.getByText('Informação publicada com sucesso.')).toBeVisible();
 
     // Volta à página pública e verifica confirmação imediata
     await page.getByRole('link', { name: /Ver página dos fiéis|Fiéis/ }).click();
-    await expect(page.getByText('Pe. José Roberto Lima')).toBeVisible();
+    await expect(page.getByText(/Pe\. José Raimundo/).first()).toBeVisible();
   });
 
   test('Cenário B: fechamento excepcional aparece na página pública e retorna ao habitual após expirar', async ({

@@ -17,7 +17,7 @@ import {
 } from './dateUtils';
 import { buildRecurringOccurrenceId } from './rules';
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 /**
  * Generates realistic, clearly demonstrative seed data relative to the current date
@@ -48,7 +48,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
     },
     {
       id: 'usr_admin',
-      name: 'Pe. Antônio Carlos',
+      name: 'Pe. José Nemésio',
       email: 'administracao@catedral-demo.local',
       role: 'admin',
       active: true,
@@ -66,24 +66,10 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       active: true,
     },
     {
-      id: 'priest_antonio',
-      title: 'Pe.',
-      name: 'Antônio Carlos Souza',
-      initials: 'AC',
-      active: true,
-    },
-    {
       id: 'priest_jose',
       title: 'Pe.',
-      name: 'José Roberto Lima',
+      name: 'José Raimundo',
       initials: 'JR',
-      active: true,
-    },
-    {
-      id: 'priest_francisco',
-      title: 'Mons.',
-      name: 'Francisco de Assis Moura',
-      initials: 'FA',
       active: true,
     },
   ];
@@ -178,7 +164,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       startTime: '19:00',
       endTime: '20:00',
       location: 'Catedral (Centro de Cultura)',
-      defaultPriestIds: ['priest_antonio'],
+      defaultPriestIds: ['priest_nemesio'],
       requiresConfirmation: false,
       notes: 'Santa Missa diária às 19h, celebrada no Centro de Cultura.',
       active: true,
@@ -192,7 +178,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       startTime: '07:30',
       endTime: '08:45',
       location: 'Catedral (Centro de Cultura)',
-      defaultPriestIds: ['priest_francisco'],
+      defaultPriestIds: ['priest_jose'],
       requiresConfirmation: false,
       notes: 'Primeira missa do domingo, no Centro de Cultura.',
       active: true,
@@ -206,7 +192,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       startTime: '10:00',
       endTime: '11:15',
       location: 'Catedral (Centro de Cultura)',
-      defaultPriestIds: ['priest_antonio'],
+      defaultPriestIds: ['priest_nemesio'],
       requiresConfirmation: false,
       notes: 'Missa solene da comunidade, no Centro de Cultura.',
       active: true,
@@ -234,7 +220,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       startTime: '19:00',
       endTime: '20:15',
       location: 'Catedral (Centro de Cultura)',
-      defaultPriestIds: ['priest_antonio'],
+      defaultPriestIds: ['priest_nemesio'],
       requiresConfirmation: false,
       notes: 'Missa da noite de domingo, no Centro de Cultura.',
       active: true,
@@ -300,7 +286,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       startTime: '19:00',
       endTime: todayDow === 0 ? '20:15' : '20:00',
       location: 'Catedral (Centro de Cultura)',
-      priestIds: ['priest_antonio'],
+      priestIds: ['priest_nemesio'],
       status: 'confirmada',
       requiresConfirmation: false,
       notes: 'Celebração confirmada pela secretaria.',
@@ -317,7 +303,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       startTime: '18:00',
       endTime: '18:45',
       location: 'Catedral (Centro de Cultura)',
-      priestIds: ['priest_francisco'],
+      priestIds: ['priest_jose'],
       status: 'cancelada',
       requiresConfirmation: false,
       cancellationReason: 'Transferida em razão da reunião do conselho pastoral diocesano.',
@@ -391,7 +377,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
       important: false,
       publishedAt: publishedYesterday,
       updatedAt: publishedYesterday,
-      authorName: 'Pe. Antônio Carlos',
+      authorName: 'Pe. José Nemésio',
       versions: [
         {
           versionId: 'ver_ann_comunidade_3_v1',
@@ -401,7 +387,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
           category: 'comunidade',
           important: false,
           savedAt: publishedYesterday,
-          savedByName: 'Pe. Antônio Carlos',
+          savedByName: 'Pe. José Nemésio',
         },
       ],
     },
@@ -437,7 +423,7 @@ export function createSeedDatabase(now: Date = new Date()): CathedralDatabase {
         entityId: occurrences[0]!.id,
         summary: 'Confirmou a Santa Missa de hoje às 19h',
         previousValue: { status: 'prevista' },
-        newValue: { status: 'confirmada', priestIds: ['priest_antonio'] },
+        newValue: { status: 'confirmada', priestIds: ['priest_nemesio'] },
         timestamp: toBahiaIso(new Date(now.getTime() - 3 * 60 * 60 * 1000)),
         actorUserId: 'usr_secretaria',
         actorName: 'Maria de Lourdes',
