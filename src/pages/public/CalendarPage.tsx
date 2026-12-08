@@ -345,31 +345,39 @@ export function CalendarPage() {
               {monthKeys.map((dateKey) => {
                 const dayNum = Number(dateKey.split('-')[2]);
                 const dayEvents = byDate.get(dateKey) ?? [];
+                const activeEvents = dayEvents.filter((e) => e.effectiveStatus !== 'cancelada');
                 const isSelected = selectedDate === dateKey;
                 const isToday = todayKey === dateKey;
 
-                const statusColors: { key: string; bg: string; label: string }[] = [];
-                if (dayEvents.some((e) => e.effectiveStatus === 'confirmada')) {
-                  statusColors.push({ key: 'confirmada', bg: '#C6ECD7', label: 'Confirmada' });
+                const activityColors: { key: string; bg: string; label: string }[] = [];
+                if (
+                  activeEvents.some(
+                    (e) => e.category === 'missa' || e.category === 'missa_extraordinaria'
+                  )
+                ) {
+                  activityColors.push({ key: 'missa', bg: '#CFE0F7', label: 'Missas' });
                 }
-                if (dayEvents.some((e) => e.effectiveStatus === 'aguardando_confirmacao')) {
-                  statusColors.push({
-                    key: 'aguardando',
-                    bg: '#FDE4A6',
-                    label: 'Aguardando confirmação',
-                  });
+                if (activeEvents.some((e) => e.category === 'confissao')) {
+                  activityColors.push({ key: 'confissao', bg: '#FDE4A6', label: 'Confissões' });
                 }
-                if (dayEvents.some((e) => e.effectiveStatus === 'prevista')) {
-                  statusColors.push({ key: 'prevista', bg: '#D2E2F7', label: 'Prevista' });
+                if (activeEvents.some((e) => e.category === 'adoracao')) {
+                  activityColors.push({ key: 'adoracao', bg: '#E5D7F7', label: 'Adoração' });
                 }
-                if (dayEvents.some((e) => e.effectiveStatus === 'cancelada')) {
-                  statusColors.push({ key: 'cancelada', bg: '#F9CFD6', label: 'Cancelada' });
+                if (activeEvents.some((e) => e.category === 'oracao')) {
+                  activityColors.push({ key: 'oracao', bg: '#C6ECD7', label: 'Orações' });
                 }
                 if (
-                  statusColors.length === 0 &&
-                  dayEvents.some((e) => e.effectiveStatus === 'encerrada')
+                  activeEvents.some(
+                    (e) =>
+                      e.category === 'novena' ||
+                      e.category === 'festividade' ||
+                      e.category === 'outra'
+                  )
                 ) {
-                  statusColors.push({ key: 'encerrada', bg: '#E7E3DC', label: 'Encerrada' });
+                  activityColors.push({ key: 'outras', bg: '#F8D4DC', label: 'Outras atividades' });
+                }
+                if (activityColors.length === 0 && dayEvents.length > 0) {
+                  activityColors.push({ key: 'cancelada', bg: '#E7E3DC', label: 'Cancelada' });
                 }
 
                 return (
@@ -384,15 +392,15 @@ export function CalendarPage() {
                         ? 'border-[#1B3B6F] ring-2 ring-[#1B3B6F] ring-offset-1'
                         : isToday
                           ? 'border-2 border-[#A67C2E]'
-                          : statusColors.length > 0
+                          : activityColors.length > 0
                             ? 'border-[#DCD5C8] hover:border-[#1B3B6F]'
                             : 'bg-white border-transparent hover:bg-[#FAF8F3] hover:border-[#E3DDD1]'
                     }`}
                   >
-                    {/* Full-square color fill, split equally when multiple statuses exist */}
-                    {statusColors.length > 0 && (
+                    {/* Full-square color fill, split equally when multiple activity types exist */}
+                    {activityColors.length > 0 && (
                       <div className="absolute inset-0 flex" aria-hidden="true">
-                        {statusColors.map((seg) => (
+                        {activityColors.map((seg) => (
                           <span
                             key={seg.key}
                             className="flex-1 h-full"
@@ -410,8 +418,8 @@ export function CalendarPage() {
                           ? 'bg-[#1B3B6F] text-white shadow-xs'
                           : isToday
                             ? 'bg-white/90 text-[#1B3B6F] ring-1 ring-[#A67C2E]'
-                            : statusColors.length > 1
-                              ? 'bg-white/75 text-[#171D26]'
+                            : activityColors.length > 1
+                              ? 'bg-white/80 text-[#171D26]'
                               : 'text-[#171D26]'
                       }`}
                     >
@@ -425,35 +433,43 @@ export function CalendarPage() {
             <div className="mt-3 pt-3 border-t border-[#F0EAE0] flex flex-wrap gap-4 text-xs text-[#3D4654]">
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="h-3.5 w-3.5 rounded-sm border border-emerald-400"
-                  style={{ backgroundColor: '#C6ECD7' }}
+                  className="h-3.5 w-3.5 rounded-sm border border-[#7CA2D6]"
+                  style={{ backgroundColor: '#CFE0F7' }}
                   aria-hidden="true"
                 />
-                Confirmada
+                Missas
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="h-3.5 w-3.5 rounded-sm border border-amber-400"
+                  className="h-3.5 w-3.5 rounded-sm border border-[#D4A13E]"
                   style={{ backgroundColor: '#FDE4A6' }}
                   aria-hidden="true"
                 />
-                Aguardando confirmação
+                Confissões
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="h-3.5 w-3.5 rounded-sm border border-[#9BB6DD]"
-                  style={{ backgroundColor: '#D2E2F7' }}
+                  className="h-3.5 w-3.5 rounded-sm border border-[#A685D1]"
+                  style={{ backgroundColor: '#E5D7F7' }}
                   aria-hidden="true"
                 />
-                Prevista
+                Adoração
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="h-3.5 w-3.5 rounded-sm border border-rose-400"
-                  style={{ backgroundColor: '#F9CFD6' }}
+                  className="h-3.5 w-3.5 rounded-sm border border-[#68B98D]"
+                  style={{ backgroundColor: '#C6ECD7' }}
                   aria-hidden="true"
                 />
-                Cancelada
+                Orações
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="h-3.5 w-3.5 rounded-sm border border-[#D68699]"
+                  style={{ backgroundColor: '#F8D4DC' }}
+                  aria-hidden="true"
+                />
+                Outras atividades
               </span>
             </div>
           </div>
