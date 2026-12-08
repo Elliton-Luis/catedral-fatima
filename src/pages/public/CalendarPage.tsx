@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
+  Clock,
   List,
   MapPin,
   RotateCcw,
@@ -62,6 +63,7 @@ export function CalendarPage() {
   const [occurrences, setOccurrences] = useState<ComputedOccurrence[]>([]);
   const [priests, setPriests] = useState<Priest[]>([]);
   const [loading, setLoading] = useState(true);
+  const dayDetailsRef = useRef<HTMLElement | null>(null);
 
   // Sync initial clock once so DemoClock advances reflect accurately
   useEffect(() => {
@@ -175,24 +177,36 @@ export function CalendarPage() {
     return names.length > 0 ? names.join(', ') : null;
   };
 
+  const getCategorySquareColor = (cat: EventCategory) => {
+    if (cat === 'missa' || cat === 'missa_extraordinaria') return '#1D4ED8';
+    if (cat === 'confissao') return '#D97706';
+    if (cat === 'adoracao') return '#7C3AED';
+    if (cat === 'oracao') return '#059669';
+    return '#DB2777';
+  };
+
   const renderEventCard = (occ: ComputedOccurrence) => {
     const priestText = renderPriestNames(occ);
     return (
       <article
         key={occ.id}
-        className="rounded-xl border border-[#E3DDD1] bg-white p-4 space-y-2"
+        className="rounded-2xl border border-[#E3DDD1] bg-white p-5 space-y-3"
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <p className="text-sm font-bold text-[#1B3B6F]">
-              {formatTimeBr(occ.startTime)} às {formatTimeBr(occ.endTime)} ·{' '}
-              <span className="font-medium text-[#8C6520]">{CATEGORY_LABELS[occ.category]}</span>
-            </p>
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 text-sm font-bold text-[#3D4654]">
+              <span
+                className="h-3.5 w-3.5 rounded-[3px] shrink-0"
+                style={{ backgroundColor: getCategorySquareColor(occ.category) }}
+                aria-hidden="true"
+              />
+              <span>{CATEGORY_LABELS[occ.category]}</span>
+            </div>
             <h3
-              className={`font-heading text-xl font-bold ${
+              className={`text-xl font-bold ${
                 occ.effectiveStatus === 'cancelada'
                   ? 'line-through text-[#4B5565]'
-                  : 'text-[#1D2430]'
+                  : 'text-[#171D26]'
               }`}
             >
               {occ.title}
@@ -201,30 +215,52 @@ export function CalendarPage() {
           <OccurrenceStatusBadge occurrence={occ} />
         </div>
 
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#4B5565]">
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="h-4 w-4 text-[#A67C2E]" aria-hidden="true" />
-            {occ.location}
-          </span>
+        <dl className="space-y-1.5 text-base text-[#171D26] border-t border-[#F0EAE0] pt-3">
+          <div className="flex items-start gap-2">
+            <Clock className="h-5 w-5 text-[#1B3B6F] mt-0.5 shrink-0" aria-hidden="true" />
+            <div>
+              <dt className="inline font-semibold">Horário: </dt>
+              <dd className="inline">
+                Das {formatTimeBr(occ.startTime)} às {formatTimeBr(occ.endTime)}
+              </dd>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-2">
+            <MapPin className="h-5 w-5 text-[#A67C2E] mt-0.5 shrink-0" aria-hidden="true" />
+            <div>
+              <dt className="inline font-semibold">Local: </dt>
+              <dd className="inline">{occ.location}</dd>
+            </div>
+          </div>
+
           {priestText && (
-            <span className="inline-flex items-center gap-1">
-              <User className="h-4 w-4 text-[#1B3B6F]" aria-hidden="true" />
-              {priestText}
-            </span>
+            <div className="flex items-start gap-2">
+              <User className="h-5 w-5 text-[#1B3B6F] mt-0.5 shrink-0" aria-hidden="true" />
+              <div>
+                <dt className="inline font-semibold">Sacerdote: </dt>
+                <dd className="inline">{priestText}</dd>
+              </div>
+            </div>
           )}
-        </div>
+        </dl>
 
         {occ.cancellationReason && (
-          <p className="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-sm text-rose-900">
+          <p className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-base text-rose-900">
             <strong>Motivo do cancelamento:</strong> {occ.cancellationReason}
           </p>
         )}
 
-        {occ.notes && <p className="text-sm text-[#4B5565]">{occ.notes}</p>}
+        {occ.notes && (
+          <p className="text-base text-[#3D4654]">
+            <strong className="text-[#171D26]">Observações:</strong> {occ.notes}
+          </p>
+        )}
 
         {occ.category === 'confissao' && occ.effectiveStatus === 'aguardando_confirmacao' && (
-          <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5">
-            Este horário é uma previsão habitual e ainda aguarda confirmação da secretaria.
+          <p className="text-sm text-amber-950 bg-amber-50 border border-amber-300 rounded-xl px-4 py-2.5">
+            Este horário é habitual e ainda aguarda confirmação da secretaria. Consulte novamente
+            antes de sair de casa.
           </p>
         )}
       </article>
@@ -349,22 +385,42 @@ export function CalendarPage() {
                 const isSelected = selectedDate === dateKey;
                 const isToday = todayKey === dateKey;
 
-                const activityColors: { key: string; bg: string; label: string }[] = [];
+                const activitySquares: { key: string; color: string; selectedColor: string; label: string }[] = [];
                 if (
                   activeEvents.some(
                     (e) => e.category === 'missa' || e.category === 'missa_extraordinaria'
                   )
                 ) {
-                  activityColors.push({ key: 'missa', bg: '#CFE0F7', label: 'Missas' });
+                  activitySquares.push({
+                    key: 'missa',
+                    color: '#1D4ED8',
+                    selectedColor: '#93C5FD',
+                    label: 'Missas',
+                  });
                 }
                 if (activeEvents.some((e) => e.category === 'confissao')) {
-                  activityColors.push({ key: 'confissao', bg: '#FDE4A6', label: 'Confissões' });
+                  activitySquares.push({
+                    key: 'confissao',
+                    color: '#D97706',
+                    selectedColor: '#FCD34D',
+                    label: 'Confissões',
+                  });
                 }
                 if (activeEvents.some((e) => e.category === 'adoracao')) {
-                  activityColors.push({ key: 'adoracao', bg: '#E5D7F7', label: 'Adoração' });
+                  activitySquares.push({
+                    key: 'adoracao',
+                    color: '#7C3AED',
+                    selectedColor: '#C4B5FD',
+                    label: 'Adoração',
+                  });
                 }
                 if (activeEvents.some((e) => e.category === 'oracao')) {
-                  activityColors.push({ key: 'oracao', bg: '#C6ECD7', label: 'Orações' });
+                  activitySquares.push({
+                    key: 'oracao',
+                    color: '#059669',
+                    selectedColor: '#6EE7B7',
+                    label: 'Orações',
+                  });
                 }
                 if (
                   activeEvents.some(
@@ -374,100 +430,102 @@ export function CalendarPage() {
                       e.category === 'outra'
                   )
                 ) {
-                  activityColors.push({ key: 'outras', bg: '#F8D4DC', label: 'Outras atividades' });
-                }
-                if (activityColors.length === 0 && dayEvents.length > 0) {
-                  activityColors.push({ key: 'cancelada', bg: '#E7E3DC', label: 'Cancelada' });
+                  activitySquares.push({
+                    key: 'outras',
+                    color: '#DB2777',
+                    selectedColor: '#F9A8D4',
+                    label: 'Outras atividades',
+                  });
                 }
 
                 return (
                   <button
                     key={dateKey}
                     type="button"
-                    onClick={() => setSelectedDate(dateKey)}
+                    onClick={() => {
+                      setSelectedDate(dateKey);
+                      window.setTimeout(() => {
+                        dayDetailsRef.current?.scrollIntoView({
+                          behavior: 'smooth',
+                          block: 'nearest',
+                        });
+                      }, 50);
+                    }}
                     aria-label={`${formatFullDateBr(dateKey)}, ${dayEvents.length} atividades`}
                     aria-pressed={isSelected}
-                    className={`relative overflow-hidden min-h-[56px] sm:min-h-[68px] rounded-xl flex items-center justify-center border transition-all ${
+                    className={`min-h-[60px] sm:min-h-[72px] rounded-xl p-1.5 flex flex-col items-center justify-between border transition-colors ${
                       isSelected
-                        ? 'border-[#1B3B6F] ring-2 ring-[#1B3B6F] ring-offset-1'
+                        ? 'bg-[#1B3B6F] text-white border-[#1B3B6F] shadow-xs'
                         : isToday
-                          ? 'border-2 border-[#A67C2E]'
-                          : activityColors.length > 0
-                            ? 'border-[#DCD5C8] hover:border-[#1B3B6F]'
-                            : 'bg-white border-transparent hover:bg-[#FAF8F3] hover:border-[#E3DDD1]'
+                          ? 'bg-[#FBF5E8] text-[#171D26] border-2 border-[#A67C2E]'
+                          : 'bg-white text-[#171D26] border-[#ECE6DA] hover:bg-[#FAF8F3] hover:border-[#1B3B6F]'
                     }`}
                   >
-                    {/* Full-square color fill, split equally when multiple activity types exist */}
-                    {activityColors.length > 0 && (
-                      <div className="absolute inset-0 flex" aria-hidden="true">
-                        {activityColors.map((seg) => (
+                    <span className="text-base font-bold leading-none pt-0.5">{dayNum}</span>
+
+                    {/* Colored mini-squares indicating which activities happen on this day */}
+                    {activitySquares.length > 0 ? (
+                      <div
+                        className="flex flex-wrap items-center justify-center gap-1 pt-1"
+                        aria-hidden="true"
+                      >
+                        {activitySquares.map((sq) => (
                           <span
-                            key={seg.key}
-                            className="flex-1 h-full"
-                            style={{ backgroundColor: seg.bg }}
-                            title={seg.label}
+                            key={sq.key}
+                            className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-[3px]"
+                            style={{
+                              backgroundColor: isSelected ? sq.selectedColor : sq.color,
+                            }}
+                            title={sq.label}
                           />
                         ))}
                       </div>
+                    ) : (
+                      <span className="h-2.5" aria-hidden="true" />
                     )}
-
-                    {/* Day number kept crisp and legible over single or split backgrounds */}
-                    <span
-                      className={`relative z-10 inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full text-sm sm:text-base font-bold ${
-                        isSelected
-                          ? 'bg-[#1B3B6F] text-white shadow-xs'
-                          : isToday
-                            ? 'bg-white/90 text-[#1B3B6F] ring-1 ring-[#A67C2E]'
-                            : activityColors.length > 1
-                              ? 'bg-white/80 text-[#171D26]'
-                              : 'text-[#171D26]'
-                      }`}
-                    >
-                      {dayNum}
-                    </span>
                   </button>
                 );
               })}
             </div>
 
             <div className="mt-3 pt-3 border-t border-[#F0EAE0] flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#3D4654]">
-              <span className="font-semibold text-[#171D26]">Cores dos dias:</span>
+              <span className="font-semibold text-[#171D26]">Quadrados das atividades:</span>
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="h-3.5 w-3.5 rounded-sm border border-[#7CA2D6]"
-                  style={{ backgroundColor: '#CFE0F7' }}
+                  className="h-3.5 w-3.5 rounded-[3px]"
+                  style={{ backgroundColor: '#1D4ED8' }}
                   aria-hidden="true"
                 />
                 Missas
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="h-3.5 w-3.5 rounded-sm border border-[#D4A13E]"
-                  style={{ backgroundColor: '#FDE4A6' }}
+                  className="h-3.5 w-3.5 rounded-[3px]"
+                  style={{ backgroundColor: '#D97706' }}
                   aria-hidden="true"
                 />
                 Confissões
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="h-3.5 w-3.5 rounded-sm border border-[#A685D1]"
-                  style={{ backgroundColor: '#E5D7F7' }}
+                  className="h-3.5 w-3.5 rounded-[3px]"
+                  style={{ backgroundColor: '#7C3AED' }}
                   aria-hidden="true"
                 />
                 Adoração
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="h-3.5 w-3.5 rounded-sm border border-[#68B98D]"
-                  style={{ backgroundColor: '#C6ECD7' }}
+                  className="h-3.5 w-3.5 rounded-[3px]"
+                  style={{ backgroundColor: '#059669' }}
                   aria-hidden="true"
                 />
                 Orações
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="h-3.5 w-3.5 rounded-sm border border-[#D68699]"
-                  style={{ backgroundColor: '#F8D4DC' }}
+                  className="h-3.5 w-3.5 rounded-[3px]"
+                  style={{ backgroundColor: '#DB2777' }}
                   aria-hidden="true"
                 />
                 Outras atividades
@@ -476,12 +534,18 @@ export function CalendarPage() {
           </div>
 
           {/* Selected Day Details */}
-          <section aria-labelledby="heading-dia-selecionado" className="space-y-3">
+          <section
+            ref={dayDetailsRef}
+            aria-labelledby="heading-dia-selecionado"
+            className="space-y-3 scroll-mt-24"
+          >
             <h3
               id="heading-dia-selecionado"
               className="font-heading text-2xl font-bold text-[#1B3B6F]"
             >
-              {selectedDate ? capitalize(formatFullDateBr(selectedDate)) : 'Selecione um dia'}
+              {selectedDate
+                ? `Atividades de ${formatFullDateBr(selectedDate)}`
+                : 'Toque em um dia acima para ver os horários'}
             </h3>
             {selectedDayEvents.length === 0 ? (
               <div className="rounded-xl border border-[#E3DDD1] bg-white p-5 text-base text-[#4B5565]">
