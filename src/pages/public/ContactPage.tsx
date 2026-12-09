@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { CalendarDays, Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone, WifiOff } from 'lucide-react';
 import type { ChurchLocation, OpeningSchedule, Settings } from '../../domain/models';
+import type { UsualScheduleGroup } from '../../domain/usualSchedule';
 import { capitalize, DAY_NAMES_FULL, formatTimeBr } from '../../domain/dateUtils';
 import { mockApi } from '../../services/mockApi';
 import { useCathedral } from '../../services/CathedralContext';
 
 export function ContactPage() {
-  const { revision } = useCathedral();
+  const { revision, isOnline } = useCathedral();
   const location = useLocation();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [schedules, setSchedules] = useState<OpeningSchedule[]>([]);
+  const [usualSchedule, setUsualSchedule] = useState<UsualScheduleGroup[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -18,6 +20,7 @@ export function ContactPage() {
       if (active) {
         setSettings(res.settings);
         setSchedules(res.openingSchedules);
+        setUsualSchedule(res.usualSchedule);
       }
     });
     return () => {
@@ -138,6 +141,52 @@ export function ContactPage() {
 
       {/* Locais das celebrações e Horário da Secretaria */}
       <section id="horarios" className="space-y-4 scroll-mt-24">
+        {usualSchedule.length > 0 && (
+          <div className="rounded-2xl border-2 border-[#1B3B6F] bg-white p-6 space-y-4">
+            <div className="flex items-center gap-2 text-[#1B3B6F]">
+              <CalendarDays className="h-6 w-6" aria-hidden="true" />
+              <h2 className="font-heading text-2xl font-bold">Missas e celebrações de sempre</h2>
+            </div>
+
+            {isOnline ? (
+              <p className="text-base text-[#3D4654]">
+                Programação de toda semana. Em datas especiais, veja o{' '}
+                <Link to="/calendario" className="font-semibold text-[#1B3B6F] underline underline-offset-4">
+                  calendário
+                </Link>
+                .
+              </p>
+            ) : (
+              <p className="rounded-xl bg-amber-50 border border-amber-300 p-3 text-base text-amber-950 flex items-start gap-2">
+                <WifiOff className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  Você está sem internet. Estes são os horários de sempre; mudanças de última hora só
+                  aparecem quando a internet voltar.
+                </span>
+              </p>
+            )}
+
+            <ul className="divide-y divide-[#ECE6DA]">
+              {usualSchedule.map((group) => (
+                <li key={group.days.join('-')} className="py-4 space-y-2">
+                  <h3 className="text-xl font-bold text-[#171D26]">{group.daysLabel}</h3>
+                  <ul className="space-y-1.5">
+                    {group.lines.map((line) => (
+                      <li key={`${line.category}-${line.label}-${line.location}`} className="text-lg text-[#171D26]">
+                        <strong>{line.label}</strong> às {line.timesLabel}
+                        <span className="block text-base text-[#3D4654]">
+                          {line.location}
+                          {line.needsConfirmation && ' · confirmada pela secretaria na véspera'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {locations.some((l) => l.summary) && (
           <div className="rounded-2xl border border-[#E3DDD1] bg-white p-6 space-y-4">
             <h2 className="font-heading text-2xl font-bold text-[#1B3B6F]">

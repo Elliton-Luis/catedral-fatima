@@ -149,4 +149,25 @@ test.describe('Critérios de Aceitação — Catedral Nossa Senhora de Fátima',
     await page.goto('/calendario');
     await expect(page.getByText('Missa de Finados').first()).toBeVisible();
   });
+  test('Horários de sempre aparecem mesmo sem internet depois da primeira visita', async ({ page, context }) => {
+    await page.goto('/contato');
+    await expect(page.getByRole('heading', { name: 'Missas e celebrações de sempre' })).toBeVisible();
+    await expect(page.getByText('Missas às 7h30, 10h, 17h e 19h')).toBeVisible();
+
+    // Espera o Service Worker assumir a página (como no app instalado).
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) {
+        await new Promise((resolve) =>
+          navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true })
+        );
+      }
+    });
+
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByText(/Você está sem internet. Estes são os horários de sempre/)).toBeVisible();
+    await expect(page.getByText('Missas às 7h30, 10h, 17h e 19h')).toBeVisible();
+    await context.setOffline(false);
+  });
 });

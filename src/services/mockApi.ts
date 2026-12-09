@@ -42,6 +42,7 @@ import {
   getUrgentAnnouncements,
   isMassCategory,
 } from '../domain/rules';
+import { buildUsualSchedule } from '../domain/usualSchedule';
 import { DemoPasskeyAuthProvider, REAUTH_WINDOW_MS } from './mockAuthProvider';
 import { storageRepository, type StorageRepository } from './storageRepository';
 
@@ -392,6 +393,7 @@ export class MockApiService {
       priests: db.priests,
       settings: db.settings,
       openingSchedules: db.openingSchedules,
+      usualSchedule: buildUsualSchedule(db.recurringEvents, todayKey),
     };
   }
 
