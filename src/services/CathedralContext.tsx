@@ -101,7 +101,7 @@ export function CathedralProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!toast) return;
-    const ms = toast.undoAuditId ? 9000 : 5000;
+    const ms = toast.undoAuditId ? 9000 : toast.text.includes('\n') ? 15000 : 5000;
     const timer = window.setTimeout(() => {
       setToast((current) => (current?.id === toast.id ? null : current));
     }, ms);

@@ -26,7 +26,7 @@ export function ToastBanner() {
       >
         <div className="flex items-center gap-2.5 text-base font-medium">
           <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <span>{toast.text}</span>
+          <span className="whitespace-pre-line">{toast.text}</span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">

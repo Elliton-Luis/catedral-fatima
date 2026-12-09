@@ -42,6 +42,7 @@ import {
   getUrgentAnnouncements,
   isMassCategory,
 } from '../domain/rules';
+import { validateImportedChurchJson } from '../domain/importValidation';
 import { DemoPasskeyAuthProvider, REAUTH_WINDOW_MS } from './mockAuthProvider';
 import { storageRepository, type StorageRepository } from './storageRepository';
 
@@ -169,30 +170,30 @@ export class MockApiService {
     const db = this.repo.loadDatabase();
     const session = this.requireSession(db, 'admin', true);
 
-    let parsed: CathedralDatabase;
+    let parsed: unknown;
     try {
-      parsed = JSON.parse(jsonText) as CathedralDatabase;
+      parsed = JSON.parse(jsonText);
     } catch {
-      throw new MockApiError('VALIDATION', 'O arquivo JSON não é válido. Verifique o formato.');
+      throw new MockApiError('VALIDATION', 'O arquivo não é um JSON válido. Use um arquivo exportado por este sistema.');
     }
 
-    if (
-      !parsed ||
-      !parsed.settings ||
-      !Array.isArray(parsed.openingSchedules) ||
-      !Array.isArray(parsed.recurringEvents)
-    ) {
+    const result = validateImportedChurchJson(parsed, {
+      activeChurchId: this.repo.getActiveChurchId(),
+      schemaVersion: db.schemaVersion,
+    });
+    if (!result.ok) {
       throw new MockApiError(
         'VALIDATION',
-        'O JSON não contém os campos esperados (settings, openingSchedules, recurringEvents).'
+        `Nada foi importado. Corrija o arquivo:\n• ${result.errors.join('\n• ')}`
       );
     }
 
     const previous = structuredClone(db);
+    // Substitui só os dados da igreja. Acessos (users), histórico (auditLogs)
+    // e relógio de demonstração continuam sendo os desta instalação.
     const merged: CathedralDatabase = {
       ...db,
-      ...parsed,
-      schemaVersion: db.schemaVersion,
+      ...result.data,
     };
 
     this.recordAudit(
