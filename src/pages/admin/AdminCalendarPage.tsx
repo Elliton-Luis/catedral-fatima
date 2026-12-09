@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Edit3, XCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Edit3, Plus, XCircle } from 'lucide-react';
 import type { ComputedOccurrence } from '../../domain/models';
 import {
   capitalize,
@@ -13,6 +13,7 @@ import {
 import { mockApi, MockApiError } from '../../services/mockApi';
 import { useCathedral } from '../../services/CathedralContext';
 import { OccurrenceStatusBadge } from '../../components/StatusBadges';
+import { SingleOccurrenceForm } from '../../components/SingleOccurrenceForm';
 
 export function AdminCalendarPage() {
   const { isOnline, revision, showToast } = useCathedral();
@@ -35,12 +36,17 @@ export function AdminCalendarPage() {
   const [editScope, setEditScope] = useState<'single' | 'future'>('single');
   const [saving, setSaving] = useState(false);
 
+  // New one-off activity (e.g. Missa de Finados em outra comunidade)
+  const [creating, setCreating] = useState(false);
+  const [todayKey, setTodayKey] = useState('');
+
   useEffect(() => {
     let active = true;
     mockApi.getCurrentNowIso().then((iso) => {
       if (!active) return;
       const now = new Date(iso);
       const p = getBahiaParts(now);
+      setTodayKey(toBahiaDateKey(now));
       if (!initialDay) {
         setYear(p.year);
         setMonth(p.month);
@@ -159,6 +165,37 @@ export function AdminCalendarPage() {
           Escolha uma atividade para alterar o horário ou cancelar somente aquele dia.
         </p>
       </div>
+
+      {creating ? (
+        <SingleOccurrenceForm
+          initialDate={selectedDay && selectedDay >= todayKey ? selectedDay : todayKey}
+          onDone={(createdDate) => {
+            setCreating(false);
+            if (createdDate) {
+              const [y, m] = createdDate.split('-').map(Number);
+              if (y && m) {
+                setYear(y);
+                setMonth(m);
+              }
+              setSelectedDay(createdDate);
+            }
+          }}
+        />
+      ) : (
+        <button
+          type="button"
+          disabled={!isOnline}
+          onClick={() => {
+            setEditingOcc(null);
+            setCancellingOcc(null);
+            setCreating(true);
+          }}
+          className="w-full sm:w-auto inline-flex min-h-[60px] items-center justify-center gap-2 rounded-2xl bg-[#1B3B6F] px-6 py-3 text-lg font-bold text-white hover:bg-[#132B52] disabled:opacity-50"
+        >
+          <Plus className="h-6 w-6" aria-hidden="true" />
+          <span>Cadastrar missa ou atividade em outro dia ou horário</span>
+        </button>
+      )}
 
       {/* Month Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E3DDD1] bg-white p-4">
@@ -367,6 +404,7 @@ export function AdminCalendarPage() {
                       >
                         {occ.title}
                       </h3>
+                      <p className="text-base text-[#4B5565]">{occ.location}</p>
                       <OccurrenceStatusBadge occurrence={occ} />
                     </div>
 
