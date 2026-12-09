@@ -43,6 +43,7 @@ import {
   isMassCategory,
 } from '../domain/rules';
 import { validateImportedChurchJson } from '../domain/importValidation';
+import { buildUsualSchedule } from '../domain/usualSchedule';
 import { DemoPasskeyAuthProvider, REAUTH_WINDOW_MS } from './mockAuthProvider';
 import { storageRepository, type StorageRepository } from './storageRepository';
 
@@ -114,6 +115,17 @@ export interface CreateRecurringEventInput {
   location: string;
   defaultPriestIds: string[];
   requiresConfirmation: boolean;
+  notes?: string;
+}
+
+export interface CreateSingleOccurrenceInput {
+  title: string;
+  category: EventCategory;
+  date: string; // YYYY-MM-DD
+  startTime: string; // HH:mm
+  endTime: string; // HH:mm
+  location: string;
+  priestIds?: string[];
   notes?: string;
 }
 
@@ -382,6 +394,7 @@ export class MockApiService {
       priests: db.priests,
       settings: db.settings,
       openingSchedules: db.openingSchedules,
+      usualSchedule: buildUsualSchedule(db.recurringEvents, todayKey),
     };
   }
 
@@ -915,6 +928,88 @@ export class MockApiService {
     );
     this.repo.saveDatabase(db);
     return { event, auditId: audit.id };
+  }
+
+  /**
+   * Cadastra uma atividade avulsa (só naquele dia), por exemplo a Missa de Finados
+   * às 10h na Comunidade São Cristóvão. Como foi registrada por uma pessoa da
+   * secretaria, já aparece para os fiéis como confirmada.
+   */
+  async createSingleOccurrence(
+    input: CreateSingleOccurrenceInput
+  ): Promise<{ occurrence: EventOccurrence; auditId: string }> {
+    await this.simulateNetwork(true);
+    const db = this.repo.loadDatabase();
+    const session = this.requireSession(db);
+    const now = this.getNow(db);
+    const nowIso = toBahiaIso(now);
+    const todayKey = toBahiaDateKey(now);
+
+    const title = input.title.trim();
+    const location = input.location.trim();
+    if (!title) throw new MockApiError('VALIDATION', 'Informe o nome da atividade.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) {
+      throw new MockApiError('VALIDATION', 'Escolha o dia da atividade.');
+    }
+    if (input.date < todayKey) {
+      throw new MockApiError('VALIDATION', 'Escolha hoje ou um dia futuro.');
+    }
+    if (!/^\d{2}:\d{2}$/.test(input.startTime) || !/^\d{2}:\d{2}$/.test(input.endTime)) {
+      throw new MockApiError('VALIDATION', 'Informe o horário de início e de término.');
+    }
+    if (input.startTime >= input.endTime) {
+      throw new MockApiError('VALIDATION', 'O horário de início precisa ser antes do término.');
+    }
+    if (!location) throw new MockApiError('VALIDATION', 'Informe o local da atividade.');
+
+    const activePriestIds = new Set(db.priests.filter((p) => p.active).map((p) => p.id));
+    const priestIds = (input.priestIds ?? []).filter((id) => activePriestIds.has(id));
+
+    const occurrence: EventOccurrence = {
+      id: uid('occ_avulsa'),
+      title,
+      category: input.category,
+      date: input.date,
+      startTime: input.startTime,
+      endTime: input.endTime,
+      location,
+      priestIds,
+      status: 'confirmada',
+      requiresConfirmation: false,
+      notes: input.notes?.trim() || undefined,
+      isCustomOverride: true,
+      confirmedAt: nowIso,
+      confirmedByName: session.userName,
+      updatedAt: nowIso,
+    };
+
+    db.occurrences.push(occurrence);
+    const audit = this.recordAudit(
+      db,
+      session,
+      'occurrence',
+      occurrence.id,
+      `Cadastrou "${occurrence.title}" no dia ${occurrence.date} às ${occurrence.startTime} (${occurrence.location})`,
+      null,
+      occurrence
+    );
+    this.repo.saveDatabase(db);
+    return { occurrence, auditId: audit.id };
+  }
+
+  /** Locais já usados pela igreja, para sugerir ao cadastrar uma atividade. */
+  async getKnownLocations(): Promise<string[]> {
+    await this.simulateNetwork(false);
+    const db = this.repo.loadDatabase();
+    this.requireSession(db);
+    const names = [
+      ...(db.settings.locations ?? []).map((l) => l.name),
+      ...db.recurringEvents.map((r) => r.location),
+      ...db.occurrences.map((o) => o.location),
+    ]
+      .map((n) => n.trim())
+      .filter(Boolean);
+    return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
   }
 
   async toggleRecurringEventActive(id: string): Promise<{ auditId: string }> {

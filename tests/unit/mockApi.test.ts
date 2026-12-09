@@ -174,4 +174,44 @@ describe('MockApiService — fluxos críticos, permissões e automações', () =
     const pubCatedral = await api.getPublicOverview();
     expect(pubCatedral.settings.cathedralName).toBe('Catedral Nossa Senhora de Fátima');
   });
+  it('cadastra missa avulsa em outro local, confirmada e visível para os fiéis', async () => {
+    await api.loginWithPasskeyDemo('secretaria');
+    const { occurrence, auditId } = await api.createSingleOccurrence({
+      title: 'Missa de Finados',
+      category: 'missa',
+      date: '2026-12-10',
+      startTime: '10:00',
+      endTime: '11:00',
+      location: 'Comunidade São Cristóvão',
+      priestIds: ['priest_jose'],
+    });
+    expect(occurrence.status).toBe('confirmada');
+
+    const month = await api.getCalendarMonth(2026, 12);
+    const found = month.occurrences.find((o) => o.id === occurrence.id);
+    expect(found?.location).toBe('Comunidade São Cristóvão');
+    expect(found?.effectiveStatus).toBe('confirmada');
+    expect(found?.isPendingAction).toBe(false);
+
+    expect(await api.getKnownLocations()).toContain('Comunidade São Cristóvão');
+
+    await api.undoAuditLog(auditId);
+    const afterUndo = await api.getCalendarMonth(2026, 12);
+    expect(afterUndo.occurrences.some((o) => o.id === occurrence.id)).toBe(false);
+  });
+
+  it('recusa atividade avulsa no passado, sem local ou com horário invertido', async () => {
+    await api.loginWithPasskeyDemo('secretaria');
+    const base = {
+      title: 'Confissões',
+      category: 'confissao' as const,
+      date: '2026-12-09',
+      startTime: '08:00',
+      endTime: '10:00',
+      location: 'Catedral',
+    };
+    await expect(api.createSingleOccurrence({ ...base, date: '2026-12-01' })).rejects.toMatchObject({ code: 'VALIDATION' });
+    await expect(api.createSingleOccurrence({ ...base, location: '  ' })).rejects.toMatchObject({ code: 'VALIDATION' });
+    await expect(api.createSingleOccurrence({ ...base, endTime: '07:00' })).rejects.toMatchObject({ code: 'VALIDATION' });
+  });
 });

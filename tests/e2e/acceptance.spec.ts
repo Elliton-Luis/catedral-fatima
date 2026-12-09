@@ -65,6 +65,8 @@ test.describe('Critérios de Aceitação — Catedral Nossa Senhora de Fátima',
     await page.getByRole('button', { name: 'Entrar como Secretaria' }).click();
 
     await page.getByRole('link', { name: /Calendário/ }).first().click();
+    // Mostra o mês todo: à noite, as atividades de hoje já terminaram e não podem ser canceladas.
+    await page.getByRole('button', { name: 'Ver mês todo' }).click();
     await page.getByRole('button', { name: 'Cancelar' }).first().click();
     await page.getByRole('button', { name: 'Confirmar cancelamento deste dia' }).click();
 
@@ -129,5 +131,43 @@ test.describe('Critérios de Aceitação — Catedral Nossa Senhora de Fátima',
     // Verifica que o texto incorreto não aparece mais na página pública
     await page.goto('/');
     await expect(page.getByText('Texto alterado por engano durante teste.')).not.toBeVisible();
+  });
+  test('Cadastro de missa avulsa em outra comunidade aparece para os fiéis', async ({ page }) => {
+    await page.goto('/secretaria/entrar');
+    await page.getByRole('button', { name: 'Entrar como Secretaria' }).click();
+    await page.getByRole('link', { name: /Calendário/ }).first().click();
+
+    await page.getByRole('button', { name: /Cadastrar missa ou atividade/ }).click();
+    await page.getByRole('button', { name: 'Missa', exact: true }).click();
+    await page.getByPlaceholder('Ex.: Missa de Finados').fill('Missa de Finados');
+    await page.getByLabel('Começa às').fill('10:00');
+    await page.getByPlaceholder('Ex.: Comunidade São Cristóvão').fill('Comunidade São Cristóvão');
+    await expect(page.getByText(/Os fiéis verão:/)).toContainText('Comunidade São Cristóvão');
+    await page.getByRole('button', { name: 'Publicar' }).click();
+    await expect(page.getByText(/cadastrada e já visível para os fiéis/)).toBeVisible();
+
+    await page.goto('/calendario');
+    await expect(page.getByText('Missa de Finados').first()).toBeVisible();
+  });
+  test('Horários de sempre aparecem mesmo sem internet depois da primeira visita', async ({ page, context }) => {
+    await page.goto('/contato');
+    await expect(page.getByRole('heading', { name: 'Missas e celebrações de sempre' })).toBeVisible();
+    await expect(page.getByText('Missas às 7h30, 10h, 17h e 19h')).toBeVisible();
+
+    // Espera o Service Worker assumir a página (como no app instalado).
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) {
+        await new Promise((resolve) =>
+          navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true })
+        );
+      }
+    });
+
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByText(/Você está sem internet. Estes são os horários de sempre/)).toBeVisible();
+    await expect(page.getByText('Missas às 7h30, 10h, 17h e 19h')).toBeVisible();
+    await context.setOffline(false);
   });
 });

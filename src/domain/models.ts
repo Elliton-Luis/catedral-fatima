@@ -1,3 +1,5 @@
+import type { UsualScheduleGroup } from './usualSchedule';
+
 export type UserRole = 'secretaria' | 'admin';
 
 export interface User {
@@ -289,6 +291,7 @@ export interface PublicOverview {
   priests: Priest[];
   settings: Settings;
   openingSchedules: OpeningSchedule[];
+  usualSchedule: UsualScheduleGroup[];
 }
 
 export interface AdminDashboardData {
